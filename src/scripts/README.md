@@ -2,6 +2,70 @@
 
 A set of helper scripts for OnEarth.
 
+## oe_generate_legend.py
+
+This tool generates a color legend image from a GIBS color map XML file.
+
+```
+Usage: oe_generate_legend.py --colormap [file] --output [file]
+
+Options:
+  --version             show program's version number and exit
+  -h, --help            show this help message and exit
+  -c COLORMAP, --colormap=COLORMAP
+                        Full path or URL of colormap filename.
+  -f FORMAT, --format=FORMAT
+                        Format of output file. Supported formats: eps, pdf,
+                        pgf, png, ps, raw, rgba, svg, svgz. Comma-separated
+                        list supported (default: svg,png).
+  -o OUTPUT, --output=OUTPUT
+                        The full path of the output file (vertical outputs 
+                        automatically receive a _V suffix)
+  -r ORIENTATION, --orientation=ORIENTATION
+                        Orientation of the legend: horizontal, vertical,
+                        or both (default)
+  -v, --verbose         Print out detailed log messages
+
+```
+
+### Examples:
+
+Generate sample legend in default formats (SVG and PNG) and both orientations (Horizontal and Vertical `_V`):
+
+```
+oe_generate_legend.py -c onearth/src/colormaps/samples/ColorMap_v1.2_Sample.xml -o sample.svg
+
+```
+
+Generate horizontal PNG legend with discrete values:
+
+```
+oe_generate_legend.py -c onearth/src/colormaps/samples/SampleColorMap_v1.2_Discrete.xml -r horizontal -f png -o sample_discrete.png 
+
+```
+
+Generate horizontal PNG legend with discrete values and white text with black stroke:
+
+```
+oe_generate_legend.py -c onearth/src/colormaps/samples/SampleColorMap_v1.2_Discrete.xml -r horizontal -f png -l white -s black -o sample_discrete.png 
+
+```
+
+Generate vertical SVG (including tooltips) legend with continuous values:
+
+```
+oe_generate_legend.py -c onearth/src/colormaps/samples/SampleColorMap_v1.2_ContinuousLinear.xml -r vertical -f svg -o sample_continuous.svg
+
+```
+
+Generate horizontal PNG legend with continuous values and classifications verbosely:
+
+```
+oe_generate_legend.py -c onearth/src/colormaps/samples/SampleColorMap_v1.2_ContinuousAndClass.xml -r horizontal -f png -v -o sample_continuousclass.png
+
+```
+
+**For more color maps and the GIBS color map schema, checkout [colormaps](https://www.google.com/search?q=../colormaps/).**
 
 ## twmsbox2wmts.py
 
@@ -19,6 +83,7 @@ Options:
   -e, --epsg            The EPSG code for projection.
                         Supports EPSG:4326 (default), EPSG:3857, EPSG:3031, EPSG:3413
   -T, --tilesize        Override the tilesize value decided by the EPSG code
+
 ```
 
 ## wmts2twmsbox.py
@@ -41,13 +106,13 @@ Options:
                         The TWMS bounding box for the top-left corner tile
                         (e.g., "-180,81,-171,90").
   -T, --tilesize        Override the tilesize value decided by the EPSG code
-```
 
+```
 
 ## oe_sync_s3_configs.py
 
 This script synchronizes OnEarth config files on S3 with those on a file system.
-Files on S3 will always act as the 'master' (i.e., files found on S3 that are not on the file system 
+Files on S3 will always act as the 'master' (i.e., files found on S3 that are not on the file system
 will be downloaded, while files found on the file system but not on S3 will be deleted).
 File modifications are not detected. Use --force to overwrite existing files.
 
@@ -68,13 +133,13 @@ optional arguments:
                         S3 prefix to use
   -s S3_URI, --s3_uri S3_URI
                         S3 URI -- for use with localstack testing
-```
 
+```
 
 ## oe_sync_s3_idx.py
 
 This script synchronizes IDX files on S3 with those on a file system.
-Files on S3 will always act as the 'master' (i.e., files found on S3 that are not on the file system 
+Files on S3 will always act as the 'master' (i.e., files found on S3 that are not on the file system
 will be downloaded, while files found on the file system but not on S3 will be deleted).
 File modifications are not detected. Use --force to overwrite existing files. Use --checksum to determine whether
 existing files should be overwritten based on a mismatching checksum with S3 object.
@@ -98,6 +163,7 @@ optional arguments:
                         S3 prefix to use
   -s S3_URI, --s3_uri S3_URI
                         S3 URI -- for use with localstack testing
+
 ```
 
 ## image_compare.py
@@ -130,9 +196,10 @@ Behavior:
 Example:
   python image_compare.py baseline_results/ new_results/ --diff-dir diff_images/ --debug
 
+
 ```
 
 ## Contact
 
 Contact us by sending an email to
-[earthdata-support@nasa.gov](mailto:earthdata-support@nasa.gov)
+[earthdata-support@nasa.gov](https://www.google.com/search?q=mailto%3Aearthdata-support%40nasa.gov)

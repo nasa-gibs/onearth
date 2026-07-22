@@ -774,12 +774,32 @@ local function makeGCLayer(filename, tmsDefs, tmsLimitsDefs, dateList, epsgCode,
         styleNode:add_child(xml.new("ows:Identifier"):text(config.style.identifier))
         for _, urls in pairs(config.style.urls) do
             local legendNode = xml.new("LegendURL")
+            local pngLegendNode = xml.new("LegendURL")
+            local isSvg = false
+            
             for key, value in pairs(urls) do
-                legendNode:set_attrib(key, string.gsub(value, "{base_uri_meta}", baseUriMeta or ""))
+                local replaced_val = string.gsub(value, "{base_uri_meta}", baseUriMeta or "")
+                legendNode:set_attrib(key, replaced_val)
+                
+                -- Construct the PNG duplicate by swapping SVG-specific attributes
+                local png_val = replaced_val
+                if key == "format" and replaced_val == "image/svg+xml" then
+                    png_val = "image/png"
+                    isSvg = true
+                elseif key == "xlink:href" and replaced_val:match("%.svg$") then
+                    png_val = replaced_val:gsub("%.svg$", ".png")
+                end
+                pngLegendNode:set_attrib(key, png_val)
             end
+            
             styleNode:add_child(legendNode)
+            -- Only inject the PNG version if we actually processed an SVG legend
+            if isSvg then
+                styleNode:add_child(pngLegendNode)
+            end
         end
         layerElem:add_child(styleNode)
+
     else
         styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text("default"))
         styleNode:add_child(xml.new("ows:Identifier"):text("default"))

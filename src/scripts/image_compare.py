@@ -14,8 +14,8 @@
 
 """
 Compare files between two directories.
-For PNG and JPEG files, compare pixel differences and create difference images using Pillow.
-For CSV and SVG files, compare contents exactly.
+For PNG, JPEG, and TIFF files, compare pixel differences and create difference images using Pillow.
+For CSV, SVG, and other text files, compare contents exactly as text.
 For other files, compare binary contents.
 """
 
@@ -144,38 +144,6 @@ def compare_text(original_path, updated_path):
         else:
             return "DIFFERENT: text contents do not match"
 
-def compare_svg(original_path, updated_path, diff_dir):
-    # First, compare as text
-    text_result = compare_text(original_path, updated_path)
-    # Now, try to render both SVGs to PNG and compare as images
-    try:
-        import cairosvg
-        from PIL import Image
-        import io
-        with open(original_path, 'r', encoding='utf-8') as f:
-            svg1 = f.read()
-        with open(updated_path, 'r', encoding='utf-8') as f:
-            svg2 = f.read()
-        png1 = cairosvg.svg2png(bytestring=svg1.encode('utf-8'))
-        png2 = cairosvg.svg2png(bytestring=svg2.encode('utf-8'))
-        img1 = Image.open(io.BytesIO(png1)).convert('RGB')
-        img2 = Image.open(io.BytesIO(png2)).convert('RGB')
-        diff = ImageChops.difference(img1, img2)
-        bbox = diff.getbbox()
-        if bbox is None:
-            image_result = "IDENTICAL (rendered image)"
-        else:
-            diff_pixels = sum(1 for pixel in diff.getdata() if pixel[:3] != (0, 0, 0))
-            diff_path = os.path.join(diff_dir, f"diff_{os.path.basename(original_path)}.png")
-            diff_img = diff.copy().convert('RGB')
-            diff_img.save(diff_path)
-            image_result = f"DIFFERENT (rendered image): {diff_pixels} pixels changed (diff saved to {diff_path})"
-    except ImportError:
-        image_result = "[WARN] cairosvg not installed, skipping SVG image comparison"
-    except Exception as e:
-        image_result = f"[WARN] SVG image comparison failed: {e}"
-    return f"SVG text: {text_result}\nSVG image: {image_result}"
-
 def compare_lerc_images(original_path, updated_path, diff_dir):
     try:
         from osgeo import gdal
@@ -214,7 +182,7 @@ def compare_lerc_images(original_path, updated_path, diff_dir):
 def main():
     import argparse
     global DEBUG
-    parser = argparse.ArgumentParser(description="Compare files between two directories. Images: pixel diff (using Pillow), CSV/SVG: text, others: binary.")
+    parser = argparse.ArgumentParser(description="Compare files between two directories. Images: pixel diff (using Pillow), Text/CSV/SVG: pure text, others: binary.")
     parser.add_argument('original_dir', nargs='?', help="Original results directory")
     parser.add_argument('updated_dir', nargs='?', help="Updated results directory")
     parser.add_argument('--diff-dir', default=None, help="Directory to save difference images (default: <updated_dir>_diff)")
@@ -236,14 +204,7 @@ def main():
     identical_count = 0
     different_count = 0
     missing_count = 0
-    # Main summary counts
-    image_identical_count = 0  # Only non-SVG images
-    image_different_count = 0  # Only non-SVG images
-    svg_fully_identical = 0
-    svg_partial_image_only = 0
-    svg_partial_text_only = 0
-    svg_fully_different = 0
-    partially_identical_count = 0
+
     for filename in sorted(updated_files):
         original_path = os.path.join(original_dir, filename)
         updated_path = os.path.join(updated_dir, filename)
@@ -252,24 +213,13 @@ def main():
         # Prefer updated_type if available
         file_type = updated_type or original_type or ''
         result = None
+        
         if file_type == 'image/png':
             result = compare_images(original_path, updated_path, diff_dir, 'png')
-            if "IDENTICAL" in result:
-                image_identical_count += 1
-            else:
-                image_different_count += 1
         elif file_type == 'image/jpeg':
             result = compare_images(original_path, updated_path, diff_dir, 'jpeg')
-            if "IDENTICAL" in result:
-                image_identical_count += 1
-            else:
-                image_different_count += 1
         elif file_type == 'image/tiff':
             result = compare_images(original_path, updated_path, diff_dir, 'tiff')
-            if "IDENTICAL" in result:
-                image_identical_count += 1
-            else:
-                image_different_count += 1
         elif file_type == 'image/lerc':
             result = compare_lerc_images(original_path, updated_path, diff_dir)
             if result is None:
@@ -280,48 +230,12 @@ def main():
                     with open(original_path, 'rb') as f1, open(updated_path, 'rb') as f2:
                         if f1.read() == f2.read():
                             result = "IDENTICAL (binary fallback)"
-                            image_identical_count += 1
                         else:
                             result = "DIFFERENT: file contents do not match (binary fallback)"
-                            image_different_count += 1
                 except Exception as e:
                     result = f"Error opening files as LERC or binary: {e}"
-            else:
-                if "IDENTICAL" in result:
-                    image_identical_count += 1
-                else:
-                    image_different_count += 1
-        elif file_type == 'text/csv' or filename.lower().endswith('.csv'):
+        elif file_type in ('text/csv', 'image/svg+xml') or filename.lower().endswith(('.csv', '.svg')):
             result = compare_text(original_path, updated_path)
-        elif file_type == 'image/svg+xml' or filename.lower().endswith('.svg'):
-            result = compare_svg(original_path, updated_path, diff_dir)
-            # Parse SVG result for summary counts
-            text_identical = False
-            image_identical = False
-            text_different = False
-            image_different = False
-            for line in result.splitlines():
-                if line.startswith('SVG text: IDENTICAL'):
-                    text_identical = True
-                if line.startswith('SVG text: DIFFERENT'):
-                    text_different = True
-                if line.startswith('SVG image: IDENTICAL'):
-                    image_identical = True
-                if line.startswith('SVG image: DIFFERENT'):
-                    image_different = True
-            if text_identical and image_identical:
-                print(f"✓ {filename}: SVG text and image identical")
-                svg_fully_identical += 1
-            elif text_identical and not image_identical:
-                print(f"~ {filename}: SVG text identical, image different")
-                svg_partial_text_only += 1
-            elif image_identical and not text_identical:
-                print(f"~ {filename}: SVG image identical, text different")
-                svg_partial_image_only += 1
-            elif text_different and image_different:
-                print(f"Δ {filename}: SVG text and image different")
-                svg_fully_different += 1
-            continue
         elif file_type.startswith('text/'):
             result = compare_text(original_path, updated_path)
         else:
@@ -336,6 +250,7 @@ def main():
                         result = "IDENTICAL"
                     else:
                         result = "DIFFERENT: file contents do not match"
+                        
         if "IDENTICAL" in result:
             print(f"✓ {filename}: {result}")
             identical_count += 1
@@ -346,18 +261,12 @@ def main():
             print(f"Δ {filename}: {result}")
             different_count += 1
 
-    # Calculate summary counts
-    total_svg = svg_fully_identical + svg_partial_image_only + svg_partial_text_only + svg_fully_different
-    identical_count = image_identical_count + svg_fully_identical
-    partially_identical_count = svg_partial_image_only + svg_partial_text_only
-    different_count = image_different_count + svg_fully_different
     total_comparisons = len(updated_files)
 
     print("=" * 80)
     print(f"Summary:")
-    print(f"  Identical: {identical_count} ({image_identical_count} images, {svg_fully_identical} SVGs)")
-    print(f"  Partially Identical: {partially_identical_count} ({svg_partial_image_only} SVGs image only, {svg_partial_text_only} SVGs text only)")
-    print(f"  Different: {different_count} ({image_different_count} images, {svg_fully_different} SVGs)")
+    print(f"  Identical: {identical_count}")
+    print(f"  Different: {different_count}")
     print(f"  Missing: {missing_count}")
     print(f"  Total comparisons: {total_comparisons}")
 
@@ -365,4 +274,4 @@ def main():
         print(f"\nDifference images saved to: {diff_dir}")
 
 if __name__ == "__main__":
-    main() 
+    main()
