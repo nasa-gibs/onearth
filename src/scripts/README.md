@@ -67,6 +67,30 @@ oe_generate_legend.py -c onearth/src/colormaps/samples/SampleColorMap_v1.2_Conti
 
 **For more color maps and the GIBS color map schema, checkout [colormaps](https://www.google.com/search?q=../colormaps/).**
 
+
+## oe_push_s3_legends.py
+
+Synchronizes locally generated OnEarth legends (SVG/PNG) to an S3 bucket. 
+Unlike the pull scripts, this pushes data to S3. It calculates MD5 checksums to only upload modified files, and automatically injects the proper `ContentType` and `CacheControl` HTTP headers so web clients render the images inline instead of downloading them.
+
+```text
+Usage: oe_push_s3_legends.py [-h] [-b BUCKET] [-d DIR] [-f] [-n] [-p PREFIX]
+                             [-s S3_URI] [--cache-control CACHE_CONTROL]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -b BUCKET, --bucket BUCKET
+                        Destination S3 bucket name
+  -d DIR, --dir DIR     Local directory containing the generated legends
+  -f, --force           Force update even if file exists and checksums match
+  -n, --dry-run         Perform a trial run with no files actually uploaded
+  -p PREFIX, --prefix PREFIX
+                        S3 prefix (folder path) to upload to (default: 'legends/')
+  -s S3_URI, --s3_uri S3_URI
+                        S3 URI -- for use with localstack testing
+  --cache-control CACHE_CONTROL
+                        Cache-Control header string (default: 'max-age=86400, public')
+
 ## twmsbox2wmts.py
 
 Converts TWMS bounding box to WMTS tile.  Assumes EPSG:4326 projection.

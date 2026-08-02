@@ -65,7 +65,7 @@ except ImportError:
     ET.register_namespace("","http://www.w3.org/2000/svg")
 
 toolName = "oe_generate_legend.py"
-versionNumber = os.environ.get('ONEARTH_VERSION')
+versionNumber = os.environ.get('ONEARTH_VERSION', 'unknown')
 
 class ColorMaps:
     """Collection of ColorMaps"""
