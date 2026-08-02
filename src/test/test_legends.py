@@ -53,10 +53,10 @@ class TestOELegends(unittest.TestCase):
         for key, value in self.colormaps.items():
             colormap = self.testdata_path + key + ".xml"
             filename = os.path.splitext(colormap)[0]
-            png_v = oe_generate_legend + " -c " + colormap + " -f png -r vertical -o " + filename + "_v.png"
-            png_h = oe_generate_legend + " -c " + colormap + " -f png -r horizontal -o " + filename + "_h.png"
-            svg_v = oe_generate_legend + " -c " + colormap + " -f svg -r vertical -o " + filename + "_v.svg"
-            svg_h = oe_generate_legend + " -c " + colormap + " -f svg -r horizontal -o " + filename + "_h.svg"
+            png_v = oe_generate_legend + " -c " + colormap + " -f png -r vertical -o " + filename + "_V.png"
+            png_h = oe_generate_legend + " -c " + colormap + " -f png -r horizontal -o " + filename + "_H.png"
+            svg_v = oe_generate_legend + " -c " + colormap + " -f svg -r vertical -o " + filename + "_V.svg"
+            svg_h = oe_generate_legend + " -c " + colormap + " -f svg -r horizontal -o " + filename + "_H.svg"
             run_command(png_v)
             run_command(png_h)
             run_command(svg_v)
@@ -66,15 +66,15 @@ class TestOELegends(unittest.TestCase):
             png_h_hash = value["png_h"]
             svg_v_hash = value["svg_v"]
             svg_h_hash = value["svg_h"]
-            png_v_file = open(filename + "_v.png", "rb")
-            png_h_file = open(filename + "_h.png", "rb")
-            svg_v_file = open(filename + "_v.svg", "r")
+            png_v_file = open(filename + "_V.png", "rb")
+            png_h_file = open(filename + "_H.png", "rb")
+            svg_v_file = open(filename + "_V.svg", "r")
             svg_v_file_str = ""
             svg_v_file_str = re.sub('(id="[#A-Za-z0-9]{11,15}")', '', svg_v_file.read())
             svg_v_file_str = re.sub('(xlink:href="[#A-Za-z0-9]{12}")', '', svg_v_file_str)
             svg_v_file_str = re.sub(r'(clip-path="url\([#A-Za-z0-9]{12}\)")', '', svg_v_file_str)
 
-            svg_h_file = open(filename + "_h.svg", "r")
+            svg_h_file = open(filename + "_H.svg", "r")
             svg_h_file_str = ""
             svg_h_file_str = re.sub('(id="[#A-Za-z0-9]{11,15}")', '', svg_h_file.read())
             svg_h_file_str = re.sub('(xlink:href="[#A-Za-z0-9]{12}")', '', svg_h_file_str)
