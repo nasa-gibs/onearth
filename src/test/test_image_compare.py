@@ -266,7 +266,7 @@ class TestImageCompareScript(unittest.TestCase):
         self.create_text_file(upd_file, svg_content)
         result = self.run_image_compare(orig_dir, upd_dir, self.diff_dir)
         # Should report identical for both text and image in the summary line
-        self.assertIn('✓ test.svg: IDENTICAL', result.stdout)
+        self.assertIn('✓ test.svg: SVG text and image identical', result.stdout)
 
     def test_svg_different(self):
         orig_dir = os.path.join(self.test_dir, 'orig_svg2')
@@ -281,7 +281,7 @@ class TestImageCompareScript(unittest.TestCase):
         self.create_text_file(upd_file, svg_blue)
         result = self.run_image_compare(orig_dir, upd_dir, self.diff_dir)
         # Should report different for both text and image in the summary line
-        self.assertIn('Δ test.svg: DIFFERENT: text contents do not match', result.stdout)
+        self.assertIn('Δ test.svg: SVG text and image different', result.stdout)
 
     def test_lerc_identical(self):
         from osgeo import gdal, gdal_array
