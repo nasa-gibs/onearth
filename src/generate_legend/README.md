@@ -61,4 +61,4 @@ oe_generate_legend.py -c onearth/src/colormaps/samples/SampleColorMap_v1.2_Conti
 
 ```
 
-**For more color maps and the GIBS color map schema, checkout [colormaps](https://www.google.com/search?q=../colormaps/).**
+**For more color maps and the GIBS color map schema, checkout [colormaps](../colormaps/).**
