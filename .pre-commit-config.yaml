@@ -1,0 +1,42 @@
+# Pre-commit hooks for OnEarth. Install with:
+#   pip install pre-commit && pre-commit install
+# Run against the whole repo with:
+#   pre-commit run --all-files
+
+repos:
+  # Language-agnostic hygiene checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+        args: [--unsafe]
+        # Layer template files contain {placeholder} substitution syntax and
+        # are not valid YAML until rendered
+        exclude: ^docker/local-deployment/templates/
+      - id: check-json
+      - id: check-xml
+        exclude: ^src/test/.*_test_data/
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=50000]
+      - id: check-executables-have-shebangs
+
+  # Secrets detection (SLIM security best practice)
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: [--baseline, .secrets.baseline]
+        exclude: ^src/test/.*_test_data/
+
+  # Dependency vulnerability scanning (SLIM security best practice).
+  # Requires grype (https://github.com/anchore/grype); runs on git push.
+  - repo: local
+    hooks:
+      - id: grype-cve-scan
+        name: Grype Vulnerability Scan
+        description: Scans dependencies; fails if CRITICAL vulnerabilities are detected.
+        entry: python3 -c "import os; import subprocess; import sys; os.environ['GRYPE_DB_AUTO_UPDATE'] = 'false'; result=subprocess.run(['grype', 'dir:.', '--fail-on', 'critical'], capture_output=True); print(result.stdout.decode()); print('CRITICAL level vulnerabilities found. To address issues, run scan via `grype dir:.`, then `git add` followed by `git commit` your fix or ignore via `git push --no-verify`') if result.returncode != 0 else print('No CRITICAL level vulnerabilities found.'); sys.exit(result.returncode)"
+        language: system
+        verbose: true
+        stages: [pre-push]
