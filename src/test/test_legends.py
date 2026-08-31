@@ -101,16 +101,21 @@ class TestOELegends(unittest.TestCase):
         with open(self.testdata_path + 'new_colormaps.json', 'w') as new_config:
             json.dump(new_colormaps, new_config, sort_keys=True, indent=4)
 
-        self.assertTrue(filecmp.cmp(self.testdata_path + self.colormaps_json, self.testdata_path + 'new_colormaps.json'), 'Inconsistent legends found')
+        self.assertEqual(self.colormaps, new_colormaps, 'Inconsistent legends found')
 
     def tearDown(self):
-        if filecmp.cmp(self.testdata_path + self.colormaps_json, self.testdata_path + 'new_colormaps.json'):
+        # Load the newly generated file to check if it matches the expected data
+        with open(self.testdata_path + 'new_colormaps.json', 'r') as f:
+            new_colormaps = json.load(f)
+
+        if self.colormaps == new_colormaps:
+            # If they match, clean up the temp file
             os.remove(self.testdata_path + 'new_colormaps.json')
         else:
+            # If they don't match, print out the new hashes so they can be copied
             with open(self.testdata_path + 'new_colormaps.json', 'r') as f:
                 print("\nResults:\n")
                 print(f.read())
-
 if __name__ == '__main__':
     # Parse options before running tests
     test_help_text = 'Tests for legend generation'

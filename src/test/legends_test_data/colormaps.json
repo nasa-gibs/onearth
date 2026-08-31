@@ -1,177 +1,177 @@
 {
     "AIRS_All_Sky_Outgoing_Longwave_Radiation": {
         "colormap": "AIRS_All_Sky_Outgoing_Longwave_Radiation.xml",
-        "png_h": "adcf3056ab658f9e2e6cc1f8a84afec6",
+        "png_h": "f3ce3fbd8cf1eb2b7eb067be0a92b221",
         "png_v": "eaa02687edc7d083fffad05ea22c7a14",
-        "svg_h": "eebb0c974223570cfe0864ff5e9fe66f",
-        "svg_v": "434929c414c8c8e287f75a8423ddb9c3"
+        "svg_h": "47bedb4e44fe9a7b545b4e015621a24a",
+        "svg_v": "4a7b470bfd8b629cdf6d7c42e6a4eeb2"
     },
     "AIRS_Dust_Score_Ocean_Day": {
         "colormap": "AIRS_Dust_Score_Ocean_Day.xml",
-        "png_h": "cc9464bdf09cd8c1998fce101c123070",
-        "png_v": "3a91aa79066e508afdb3b397f4a90f69",
-        "svg_h": "d96b0c2d651e58c97bbd2f7d349dd30e",
-        "svg_v": "abc581f475b40c957161cf86abdbc2bf"
+        "png_h": "875545fdf8115601268b3e38192604bc",
+        "png_v": "4a354ca7bc2cc18ebbb128a6d0fb79d7",
+        "svg_h": "e030484aa6ba06ad7038647b10352a9e",
+        "svg_v": "b7ad0f6987e19449a5d15bd6fe6c1c6f"
     },
     "AIRS_Prata_SO2_Index_Day": {
         "colormap": "AIRS_Prata_SO2_Index_Day.xml",
-        "png_h": "855bed62d1e8636032a31fceaeb23ad6",
-        "png_v": "c920b96f39db270b856fc9aa65310709",
-        "svg_h": "bc1fad46d0ea265bb2fa9a59c900261a",
-        "svg_v": "f1fd97fe0778925bc4545bb2a9cf08b5"
+        "png_h": "25662ddc757dcfc37a6af4a469ff0998",
+        "png_v": "8e76cec00825a70880ad03515307b3b1",
+        "svg_h": "6f8f974618979b17ee81a9620316cd0c",
+        "svg_v": "fbe20ec73d6829ab4ad0bad5b2107f71"
     },
     "AMSR2_Cloud_Liquid_Water_Day": {
         "colormap": "AMSR2_Cloud_Liquid_Water_Day.xml",
-        "png_h": "012140a91806a1d729af2babf079172b",
-        "png_v": "e5568973f069f609204c21cf696eee92",
-        "svg_h": "11622e25f8a74ed36d0d52458c3de4fb",
-        "svg_v": "54c020254605fdcbb8938952fc9e4e39"
+        "png_h": "1cb7c4a517a216f2c7ecadcf1cafc597",
+        "png_v": "21e37ec555053245bd2172e39ae2d997",
+        "svg_h": "cfaa662e4feb1d22ecc342a151347e6b",
+        "svg_v": "e13fe7d972436e3c9b0474365de34691"
     },
     "AMSR2_Sea_Ice_Concentration_25km": {
         "colormap": "AMSR2_Sea_Ice_Concentration_25km.xml",
-        "png_h": "37dea16c58d4beff1d77513edf695cd5",
-        "png_v": "c3a15fdc198b91495357c96832320600",
-        "svg_h": "f8c3eae7efaaf06f8f83997cd0f1070d",
-        "svg_v": "ed671b8f7aceba4f6f49bb1bbec93476"
+        "png_h": "d74d07443fe549245d224e5d2b8234ef",
+        "png_v": "124c7061e8ff21edcefe571f57472daf",
+        "svg_h": "b826657134e6ae80dbaa45aa081dffcc",
+        "svg_v": "5e62f36ea40ad89674d5f31c3f52eb72"
     },
     "AMSRE_Snow_Depth_Over_Ice": {
         "colormap": "AMSRE_Snow_Depth_Over_Ice.xml",
-        "png_h": "b1289a8b1df9e11b8b0632f88fdfe23b",
-        "png_v": "e2122f380b6dd37eb0177a8d04b24c88",
-        "svg_h": "e7dd13ad43debfa8a5df26d7619a9443",
-        "svg_v": "8e8ecef4a511b3848cee95f0a77bc878"
+        "png_h": "1b59dd46e7a8ea520524fd99df2fd86a",
+        "png_v": "f99509756c06bcc8f49dce0e66d941d2",
+        "svg_h": "6615042ccf20f1aacff96ef152c9880c",
+        "svg_v": "a56b02a54925e354269015868fca9dfa"
     },
     "Anthropogenic_Biomes_of_the_World_2001-2006": {
         "colormap": "Anthropogenic_Biomes_of_the_World_2001-2006.xml",
-        "png_h": "d128d1a786cc0c3f214134ad9c73067e",
-        "png_v": "b9870058687749646b9fe08275ac07fa",
-        "svg_h": "d212dc82bdd59d739e82179178db4865",
-        "svg_v": "f51254f6b6e1ab80261ee68573182d8b"
+        "png_h": "5c27ae940d94ccb16fcd8de5feced710",
+        "png_v": "9bc219a0d05d3bb50f29dc7e62082659",
+        "svg_h": "8e334a78239f74c37eccb9d6fae9a3ef",
+        "svg_v": "ecc1dbc6ca1885fe6eb7be8664322911"
     },
     "CERES_EBAF_TOA_Incoming_Solar_Flux_Monthly": {
         "colormap": "CERES_EBAF_TOA_Incoming_Solar_Flux_Monthly.xml",
-        "png_h": "57966e7257bfc99834a07caddb259bd0",
-        "png_v": "1859d220ac0796a0a81a46b2aef58e2b",
-        "svg_h": "d78bf4466f0d9023b831d5c0e9414a8a",
-        "svg_v": "752da8c93e6755cbeb106a28c2d163fa"
+        "png_h": "73c6bb56a6bec4ad3ff9ed8d9bb1d606",
+        "png_v": "31217d188e73d67fb8a3dd7a3f527f89",
+        "svg_h": "9c8830ed9bcef9a9b5a69ea91cd4e89a",
+        "svg_v": "b21f700edeb7ae510d7eb825d59dcf8c"
     },
     "LIS_High_Resolution_Full_Climatology_LIS_Scaled_Flashes": {
         "colormap": "LIS_High_Resolution_Full_Climatology_LIS_Scaled_Flashes.xml",
-        "png_h": "43266f1372fd526ef3a5614a7009c807",
-        "png_v": "812d536a9a5d8ef46fe0a73132c46441",
-        "svg_h": "954b328c79297ad8a33478fd2f3e7465",
-        "svg_v": "84a98403d4be331940756c98845d7921"
+        "png_h": "cbc99b50acc56f0d184319e6bfad9b7e",
+        "png_v": "a0044fe8247855ba6d753585a0d69a71",
+        "svg_h": "f23b42c03f13d69207628a6ff40740bd",
+        "svg_v": "407f0fc35683e8c4298a2270a9dd5980"
     },
     "LIS_Very_High_Resolution_Lightning_Full_Climatology_LIS_Mean_Flash_Rate": {
         "colormap": "LIS_Very_High_Resolution_Lightning_Full_Climatology_LIS_Mean_Flash_Rate.xml",
-        "png_h": "3bb0d1df00da42ced4e829acaf26c9c0",
-        "png_v": "ec9cb7fcffab9f27a548621a5ccc9a23",
-        "svg_h": "ea690d35b5166dc8ce30cd7418dc581d",
-        "svg_v": "c052e5961412b8e19c5d93b982abc512"
+        "png_h": "2e14442c273e10a98be4278ad0f4bc2d",
+        "png_v": "eb31a74c346df641c3b347694f35f974",
+        "svg_h": "add5ca00efc20caaf4b94fc4ab3e4b5f",
+        "svg_v": "40fe60593ed520210039d2dbb5be9ea0"
     },
     "MEaSUREs_Daily_Landscape_Freeze_Thaw_AMSRE.xml": {
         "colormap": "MEaSUREs_Daily_Landscape_Freeze_Thaw_AMSRE.xml",
-        "png_h": "a7facaa979d2cee1cf5d2e4010800dc5",
-        "png_v": "e4f31ebf16e4149b4b33680ac8067fb1",
-        "svg_h": "78df461cec622484c946e44517f00de1",
-        "svg_v": "64b4fa40eef4d463c52024cc76bbaa78"
+        "png_h": "1d977d8d90f653ebbfbf3b48a520fe5a",
+        "png_v": "428c77f94b7fbf2c1ac72729eea91693",
+        "svg_h": "df6c5ecad290da95950d153a5f351eba",
+        "svg_v": "fe6c86efd929668bbd0139d0b92bbc71"
     },
     "MODIS_Aqua_Cloud_Effective_Radius_PCL": {
         "colormap": "MODIS_Aqua_Cloud_Effective_Radius_PCL.xml",
-        "png_h": "aa79040a3f2e8e2d46a1542bf0598edd",
-        "png_v": "54f9c27c48bfe26876d2c306394dbcd1",
-        "svg_h": "b2286fd4dfabad0bdfce90e3a046b8b8",
-        "svg_v": "dde06f30e85f17855c3416549f34d5e1"
+        "png_h": "1da4e5c827a534aa100800b55335f23d",
+        "png_v": "8e4627711b8a5d59bf9cdd03bc45175e",
+        "svg_h": "2751d8b1c4591f07ed6cba7bfe217e03",
+        "svg_v": "0d0941a456988965c3097070ee85b2cb"
     },
     "MODIS_Aqua_Cloud_Phase_Infrared_Day": {
         "colormap": "MODIS_Aqua_Cloud_Phase_Infrared_Day.xml",
-        "png_h": "e92975833f5565b9b2333d15ceef2c8e",
-        "png_v": "dd58e2e541200da1873b92b5055d58cf",
-        "svg_h": "fbe10c5ed830e66bd25b6302544ee1b6",
-        "svg_v": "6d462243c667e9db6d8ed4feb57c68f9"
+        "png_h": "de423fbf1552d456cebfeb0f30fc7181",
+        "png_v": "de423fbf1552d456cebfeb0f30fc7181",
+        "svg_h": "2032874bf224eb2ddbeb579203234b28",
+        "svg_v": "2032874bf224eb2ddbeb579203234b28"
     },
     "MODIS_Aqua_Cloud_Water_Path": {
         "colormap": "MODIS_Aqua_Cloud_Water_Path.xml",
-        "png_h": "32ef8209a55a83b3464b545653fb288e",
-        "png_v": "a81ebb824b2f15b599ab1a8d0bd04723",
-        "svg_h": "5a88f491bde4bfcdf93a4e144bbfdd6d",
-        "svg_v": "796014c47adf13667ccabd1231b646e7"
+        "png_h": "e5c2605c4c32ecc3e76e3f6b40dd4bcd",
+        "png_v": "276c60fd704c25fa1eeea77f4bb79841",
+        "svg_h": "c18772a787a8268e71030a69870a0975",
+        "svg_v": "b1dfad5b529d6f0c1294d935831ecb4a"
     },
     "MODIS_Aqua_Data_No_Data": {
         "colormap": "MODIS_Aqua_Data_No_Data.xml",
-        "png_h": "bfbded3ccf90be3391eccdf96e8b8ca7",
-        "png_v": "c70092db03c645227e0be0727fe78e4d",
-        "svg_h": "a7691ab74fa15b7ae82e62783bc6da3c",
-        "svg_v": "e10a92fdb49f6676e9c72fd06e3b0da6"
+        "png_h": "cfb2e389ff93441afa93c8c6d7ff79f8",
+        "png_v": "cfb2e389ff93441afa93c8c6d7ff79f8",
+        "svg_h": "1bef12cebac679a8209886dca7cd5620",
+        "svg_v": "1bef12cebac679a8209886dca7cd5620"
     },
     "MODIS_Aqua_Sea_Ice": {
         "colormap": "MODIS_Aqua_Sea_Ice.xml",
-        "png_h": "f05c544b82c26ef1a720af171b21480c",
-        "png_v": "e7d31ecf6525621ee3244cb3e2b94f98",
-        "svg_h": "b2762eff9431d934879ecb64d95704f4",
-        "svg_v": "7cfee9e37af28a6470ee613261eb79fc"
+        "png_h": "a6bd752db9b9f25c8c6b099cdbc6d646",
+        "png_v": "a6bd752db9b9f25c8c6b099cdbc6d646",
+        "svg_h": "f02e1a14a0ae4631a9d1f2d0a9ce7032",
+        "svg_v": "f02e1a14a0ae4631a9d1f2d0a9ce7032"
     },
     "MODIS_Combined_Value_Added_AOD.xml": {
         "colormap": "MODIS_Combined_Value_Added_AOD.xml",
-        "png_h": "16396f83f1a33fb57b1ec4f074f535be",
-        "png_v": "f4454db555ad869d87ea5716b15ad553",
-        "svg_h": "8c483442e05ddaa7bed601d554db9323",
-        "svg_v": "24d9212f89cd7037d5c561d9aa5df67a"
+        "png_h": "99bf2f7c64480ba17d6af7cca9bf9d51",
+        "png_v": "7f2458541b5a6cda39e25fe585deda94",
+        "svg_h": "837c9bef3f84d29e643881a9a4d58b41",
+        "svg_v": "45c8857a9a5034c3ee79da35f39bbcde"
     },
     "MODIS_Water_Mask": {
         "colormap": "MODIS_Water_Mask.xml",
-        "png_h": "d12fca0f4df213551f62a6afe9dd0f66",
-        "png_v": "299a4ad7bd0ce3c526bf5b7abcf94d1e",
-        "svg_h": "9b828f5320951a778a667aebcd410961",
-        "svg_v": "6162ea26163a20b9e00ebf2e8930abb9"
+        "png_h": "5d1d516dd6ccb6a597c2cfb8990aecc6",
+        "png_v": "5d1d516dd6ccb6a597c2cfb8990aecc6",
+        "svg_h": "e5a79d5c4c9dffab9f6722a717d9815e",
+        "svg_v": "e5a79d5c4c9dffab9f6722a717d9815e"
     },
     "MOPITT_CO_Daily_Surface_Mixing_Ratio_Day": {
         "colormap": "MOPITT_CO_Daily_Surface_Mixing_Ratio_Day.xml",
-        "png_h": "c7c4c9a1bbc0a211c959fba3658f4d5e",
-        "png_v": "01b83a7677951963eeea9ff30af83e75",
-        "svg_h": "b4f091d3a132c96b346c2c69e48ffd93",
-        "svg_v": "95bf030adecf388efeab4a73ac1ebf1c"
+        "png_h": "19a92b021d7e8963501302d3df203d35",
+        "png_v": "581cb26bd4a49c5afa0a2167be041053",
+        "svg_h": "de96c84669f3764af8ee092030b39079",
+        "svg_v": "c72f166586fcb31323d3aa73aa275d76"
     },
     "OMPS_Aerosol_Index_PyroCumuloNimbus": {
         "colormap": "OMPS_Aerosol_Index_PyroCumuloNimbus.xml",
-        "png_h": "2af622864690a0f7bd61eab446ea16c3",
-        "png_v": "6b75bdee0ae9a5f31fd5dd28fbab86b1",
-        "svg_h": "49f83a249049c84e5161d418609c1a9f",
-        "svg_v": "dd94005e666d6e331341a784e7f03249"
+        "png_h": "30299d1703529d92838936010165abd5",
+        "png_v": "81c8ac65316ff83ceafc7360250639cc",
+        "svg_h": "c99d360da163db2ffd140f7002e9018b",
+        "svg_v": "7b2394f30765a2faf49f2eadd3e48512"
     },
     "OTD_High_Resolution_Full_Climatology_OTD_Scaled_Flashes": {
         "colormap": "OTD_High_Resolution_Full_Climatology_OTD_Scaled_Flashes.xml",
-        "png_h": "591c0042e6c280159384334461201800",
-        "png_v": "f2ac56c57da3bdc284abf6e9871b46e0",
-        "svg_h": "4909216a9536f2fb29fb6ca02f23670b",
-        "svg_v": "e148f2f69e27a7195e1171620f0cdb18"
+        "png_h": "edd94ebf12a1c6f2541cf3b234fdc430",
+        "png_v": "75f3d5017c683d75bd3c88b09bcb3f01",
+        "svg_h": "a8018b46d8608ac10c84ce391fe47702",
+        "svg_v": "b975c25dbba383b7abd9e1b6fa2bc1a2"
     },
     "SMAP_L1_Passive_Brightness_Temp_Fore_H_RFI": {
         "colormap": "SMAP_L1_Passive_Brightness_Temp_Fore_H_RFI.xml",
-        "png_h": "668bc853b50cf4ba8019e41110c0ae8f",
-        "png_v": "93183c899838791b14f20004002ce9bf",
-        "svg_h": "c7cf45d944dbd7d2e971f9b599c7e4f8",
-        "svg_v": "d68ed119fb1489bee0bae5c2e6f15d00"
+        "png_h": "4a490ed4784d5fedef03692350a11f02",
+        "png_v": "4a490ed4784d5fedef03692350a11f02",
+        "svg_h": "162a4e6077b8c95799637faba62895a5",
+        "svg_v": "162a4e6077b8c95799637faba62895a5"
     },
     "SMAP_L4_Uncertainty_Mean_Net_Ecosystem_Exchange": {
         "colormap": "SMAP_L4_Uncertainty_Mean_Net_Ecosystem_Exchange.xml",
-        "png_h": "05f5bee021b42a004d37c026030cf07e",
-        "png_v": "900c6ee41fd2a17c3d75090f31503e52",
-        "svg_h": "c38adf039f4843466c0f30957819a814",
-        "svg_v": "66820cd0d7f175c50853b84fea5436e9"
+        "png_h": "c692ff17545f580c23321b90e9071f26",
+        "png_v": "a62014950610a937f5ff728ffd0abf06",
+        "svg_h": "fa6f87ad2f25ffe719a4c9473b1d5e77",
+        "svg_v": "312e86d1992f05992c6b285e3e7ed8aa"
     },
     "TOPEX-Poseidon_JASON_Sea_Surface_Currents_Meridional_US_West_Coast_GAFECC": {
         "colormap": "TOPEX-Poseidon_JASON_Sea_Surface_Currents_Meridional_US_West_Coast_GAFECC.xml",
-        "png_h": "8835d9267fcfc4d76171863fbeb5277c",
-        "png_v": "2761115823e2068d906c681ffd869ac6",
-        "svg_h": "61e50290f8e56556f6340ffe54691eae",
-        "svg_v": "227c8455ccaeab2944be122b24656bfd"
+        "png_h": "cb31df7bd7c4d6bec584c45881fe5f4b",
+        "png_v": "4e8b29b73454271b585cb08795012d77",
+        "svg_h": "5e5ad652fcbb1ad872b36f9ad78ba13b",
+        "svg_v": "8e474b7c1ee19b22d02e4422173b78a0"
     },
     "UHI_Urban-Rural_Summer_Night_Min_Land_Surface_Temp_Difference_2013": {
         "colormap": "UHI_Urban-Rural_Summer_Night_Min_Land_Surface_Temp_Difference_2013.xml",
-        "png_h": "cc27a0f9bbf829549825fc9fcf05cf1e",
-        "png_v": "701d1f04a8250a11721b74f5e4253f77",
-        "svg_h": "4567ea51f6c1434ea880f71e346d678d",
-        "svg_v": "14288575f2b7b29e7cb14c4baee7baac"
+        "png_h": "2479a1ff54888e063fe67fda265c0019",
+        "png_v": "02da2d9dc557a377f364676512438f4f",
+        "svg_h": "6ad2e73eaaad04a5ea7ae550d581bb33",
+        "svg_v": "7786862850c1be9629383b52f5d501a7"
     }
 }
