@@ -55,7 +55,6 @@ import math
 import re
 import os
 import hashlib
-import copy
 
 # for SVG tooltips
 try:
@@ -1027,8 +1026,8 @@ parser.add_option('-c', '--colormap',
                   action='store', type='string', dest='colormap',
                   help='Full path or URL of colormap filename.')
 parser.add_option('-f', '--format',
-                  action='store', type='string', dest='format', default = 'svg,png',
-                  help='Format of output file. Supported formats: eps, pdf, pgf, png, ps, raw, rgba, svg, svgz. Comma-separated list supported (default: svg,png).')
+                  action='store', type='string', dest='format', default='svg',
+                  help='Format of output file. Supported formats: eps, pdf, pgf, png, ps, raw, rgba, svg (default), svgz.')
 parser.add_option('-l', '--label_color',
                   action='store', type='string', dest='label_color', default = 'black',
                   help='Color of labels. Supported colors: black (default), blue, green, red, cyan, magenta, yellow, white or hexstring')
@@ -1039,8 +1038,8 @@ parser.add_option('-o', '--output',
                   action='store', type='string', dest='output',
                   help='The full path of the output file')
 parser.add_option('-r', '--orientation',
-                  action='store', type='string', dest='orientation', default = 'both',
-                  help='Orientation of the legend: horizontal, vertical, or both (default)')
+                  action='store', type='string', dest='orientation', default='vertical',
+                  help='Orientation of the legend: horizontal or vertical (default)')
 parser.add_option("-v", "--verbose", action="store_true", dest="verbose", 
                   default=False, help="Print out detailed log messages")
 
@@ -1060,8 +1059,8 @@ else:
     
 # check orientation
 if options.orientation:
-    if options.orientation not in ['horizontal','vertical', 'both']:
-        print(str(options.orientation) + " is not a valid legend orientation. Please choose horizontal, vertical, or both.")
+    if options.orientation not in ['horizontal','vertical']:
+        print(str(options.orientation) + " is not a valid legend orientation. Please choose horizontal or vertical.")
         exit()
         
 # check label color
@@ -1111,29 +1110,9 @@ for colormap_xml in colormap_elements:
         print(str(e))
         exit()
 
-# generate legend(s)
+# generate legend
 try:
-    base, ext = os.path.splitext(output_location)
-    
-    # Strip any trailing layout tags from the base for clean systematic generation
-    if base.endswith('_V') or base.endswith('_H'):
-        base = base[:-2]
-        
-    formats = [f.strip().lower() for f in options.format.split(',')]
-    orientations = ['horizontal', 'vertical'] if options.orientation == 'both' else [options.orientation]
-    
-    for fmt in formats:
-        out_ext = '.' + fmt
-        for orient in orientations:
-            if orient == 'horizontal':
-                out_path = base + out_ext
-            else: # Vertical outputs receive _V suffix
-                out_path = base + "_V" + out_ext
-            
-            # We deepcopy the colormap states to avoid side-effects between passes 
-            # (e.g., resizing functions splitting titles in horizontal bleed into vertical)
-            generate_legend(copy.deepcopy(colormaps), out_path, fmt, orient, label_color, options.colorbar_only, stroke_color)
-            
+    generate_legend(colormaps, output_location, options.format, options.orientation, label_color, options.colorbar_only, stroke_color)            
 except IOError as e:
     print(str(e))
     exit()

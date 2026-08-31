@@ -12,21 +12,19 @@ Options:
                         Full path or URL of colormap filename.
   -f FORMAT, --format=FORMAT
                         Format of output file. Supported formats: eps, pdf,
-                        pgf, png, ps, raw, rgba, svg, svgz. Comma-separated
-                        list supported (default: svg,png).
+                        pgf, png, ps, raw, rgba, svg (default), svgz.
   -o OUTPUT, --output=OUTPUT
-                        The full path of the output file (vertical outputs 
-                        automatically receive a _V suffix)
+                        The full path of the output file 
   -r ORIENTATION, --orientation=ORIENTATION
-                        Orientation of the legend: horizontal, vertical,
-                        or both (default)
+                        Orientation of the legend: horizontal or vertical
+                        (default)
   -v, --verbose         Print out detailed log messages
 
 ```
 
 ### Examples:
 
-Generate sample legend in default formats (SVG and PNG) and both orientations (Horizontal and Vertical `_V`):
+Generate sample legend in default formats (SVG or PNG) and specified  orientation (Horizontal or Vertical):
 
 ```
 oe_generate_legend.py -c onearth/src/colormaps/samples/ColorMap_v1.2_Sample.xml -o sample.svg

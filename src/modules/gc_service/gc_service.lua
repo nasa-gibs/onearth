@@ -767,45 +767,48 @@ local function makeGCLayer(filename, tmsDefs, tmsLimitsDefs, dateList, epsgCode,
         end
     end
 
-    -- Build the Style element
-    local styleNode = xml.new("Style", {isDefault="true"})
-    if config.style then
-        styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text(config.style.title))
-        styleNode:add_child(xml.new("ows:Identifier"):text(config.style.identifier))
-        for _, urls in pairs(config.style.urls) do
-            local legendNode = xml.new("LegendURL")
-            local pngLegendNode = xml.new("LegendURL")
-            local isSvg = false
-            
-            for key, value in pairs(urls) do
-                local replaced_val = string.gsub(value, "{base_uri_meta}", baseUriMeta or "")
-                legendNode:set_attrib(key, replaced_val)
-                
-                -- Construct the PNG duplicate by swapping SVG-specific attributes
-                local png_val = replaced_val
-                if key == "format" and replaced_val == "image/svg+xml" then
-                    png_val = "image/png"
-                    isSvg = true
-                elseif key == "xlink:href" and replaced_val:match("%.svg$") then
-                    png_val = replaced_val:gsub("%.svg$", ".png")
-                end
-                pngLegendNode:set_attrib(key, png_val)
-            end
-            
-            styleNode:add_child(legendNode)
-            -- Only inject the PNG version if we actually processed an SVG legend
-            if isSvg then
-                styleNode:add_child(pngLegendNode)
-            end
-        end
-        layerElem:add_child(styleNode)
-
-    else
-        styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text("default"))
-        styleNode:add_child(xml.new("ows:Identifier"):text("default"))
-        layerElem:add_child(styleNode)
-    end
-
+     -- Build the Style element
+     local styleNode = xml.new("Style", {isDefault="true"})
+     if config.style then
+         styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text(config.style.title))
+         styleNode:add_child(xml.new("ows:Identifier"):text(config.style.identifier))
+         for _, urls in pairs(config.style.urls) do
+             local legendNode = xml.new("LegendURL")
+             local pngLegendNode = xml.new("LegendURL")
+             local isSvg = false
+             
+             for key, value in pairs(urls) do
+                 local replaced_val = string.gsub(value, "{base_uri_meta}", baseUriMeta or "")
+                 
+                 -- Standardize href to xlink:href for WMTS GetCapabilities
+                 local attr_key = (key == "href") and "xlink:href" or key
+                 
+                 legendNode:set_attrib(attr_key, replaced_val)
+                 
+                 -- Construct the PNG duplicate by swapping SVG-specific attributes
+                 local png_val = replaced_val
+                 if attr_key == "format" and string.find(replaced_val, "svg") then
+                     png_val = "image/png"
+                     isSvg = true
+                 elseif attr_key == "xlink:href" and replaced_val:match("%.svg$") then
+                     png_val = replaced_val:gsub("%.svg$", ".png")
+                     isSvg = true
+                 end
+                 pngLegendNode:set_attrib(attr_key, png_val)
+             end
+             
+             styleNode:add_child(legendNode)
+             -- Only inject the PNG version if we actually processed an SVG legend
+             if isSvg then
+                 styleNode:add_child(pngLegendNode)
+             end
+         end
+         layerElem:add_child(styleNode)
+     else
+         styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text("default"))
+         styleNode:add_child(xml.new("ows:Identifier"):text("default"))
+         layerElem:add_child(styleNode)
+     end
 
     -- Build the <Dimension> element for time (if necessary)
     -- Note that we omit this if for some reason we don't have dates from the date service.
