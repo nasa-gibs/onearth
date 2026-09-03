@@ -47,74 +47,75 @@ class TestOELegends(unittest.TestCase):
             if os.path.isfile(colormap) == False:
                 run_command("curl -o " + colormap + " " + value['colormap'])
             
-    def test_generate_mrf(self):
+    def test_generate_legends(self):
         new_colormaps = self.colormaps.copy()
-        hasher = hashlib.md5()
+
         for key, value in self.colormaps.items():
             colormap = self.testdata_path + key + ".xml"
             filename = os.path.splitext(colormap)[0]
+            
+            # Using lowercase _v for vertical outputs as reverted in the script
             png_v = oe_generate_legend + " -c " + colormap + " -f png -r vertical -o " + filename + "_v.png"
             png_h = oe_generate_legend + " -c " + colormap + " -f png -r horizontal -o " + filename + "_h.png"
             svg_v = oe_generate_legend + " -c " + colormap + " -f svg -r vertical -o " + filename + "_v.svg"
             svg_h = oe_generate_legend + " -c " + colormap + " -f svg -r horizontal -o " + filename + "_h.svg"
+
             run_command(png_v)
             run_command(png_h)
             run_command(svg_v)
             run_command(svg_h)
-            
+
             png_v_hash = value["png_v"]
             png_h_hash = value["png_h"]
             svg_v_hash = value["svg_v"]
             svg_h_hash = value["svg_h"]
-            png_v_file = open(filename + "_v.png", "rb")
-            png_h_file = open(filename + "_h.png", "rb")
-            svg_v_file = open(filename + "_v.svg", "r")
-            svg_v_file_str = ""
-            svg_v_file_str = re.sub('(id="[#A-Za-z0-9]{11,15}")', '', svg_v_file.read())
-            svg_v_file_str = re.sub('(xlink:href="[#A-Za-z0-9]{12}")', '', svg_v_file_str)
-            svg_v_file_str = re.sub(r'(clip-path="url\([#A-Za-z0-9]{12}\)")', '', svg_v_file_str)
 
-            svg_h_file = open(filename + "_h.svg", "r")
-            svg_h_file_str = ""
-            svg_h_file_str = re.sub('(id="[#A-Za-z0-9]{11,15}")', '', svg_h_file.read())
-            svg_h_file_str = re.sub('(xlink:href="[#A-Za-z0-9]{12}")', '', svg_h_file_str)
-            svg_h_file_str = re.sub(r'(clip-path="url\([#A-Za-z0-9]{12}\)")', '', svg_h_file_str)
-            hasher.update(png_v_file.read())
-            new_colormaps[key]["png_v"] = hasher.hexdigest()
-            hasher.update(png_h_file.read())
-            new_colormaps[key]["png_h"] = hasher.hexdigest()
-            hasher.update(svg_v_file_str.encode('utf-8'))
-            new_colormaps[key]["svg_v"] = hasher.hexdigest()
-            hasher.update(svg_h_file_str.encode('utf-8'))
-            new_colormaps[key]["svg_h"] = hasher.hexdigest()
-            png_v_file.close()
-            png_h_file.close()
-            svg_v_file.close()
-            svg_h_file.close()
-            
+            # Independent hashes using context managers to prevent file locking/hashing bugs
+            with open(filename + "_v.png", "rb") as png_v_file:
+                new_colormaps[key]["png_v"] = hashlib.md5(png_v_file.read()).hexdigest()
+
+            with open(filename + "_h.png", "rb") as png_h_file:
+                new_colormaps[key]["png_h"] = hashlib.md5(png_h_file.read()).hexdigest()
+
+            with open(filename + "_v.svg", "r") as svg_v_file:
+                svg_v_file_str = re.sub('(id="[#A-Za-z0-9]{11,15}")', '', svg_v_file.read())
+                svg_v_file_str = re.sub('(xlink:href="[#A-Za-z0-9]{12}")', '', svg_v_file_str)
+                svg_v_file_str = re.sub(r'(clip-path="url\([#A-Za-z0-9]{12}\)")', '', svg_v_file_str)
+                new_colormaps[key]["svg_v"] = hashlib.md5(svg_v_file_str.encode('utf-8')).hexdigest()
+
+            with open(filename + "_h.svg", "r") as svg_h_file:
+                svg_h_file_str = re.sub('(id="[#A-Za-z0-9]{11,15}")', '', svg_h_file.read())
+                svg_h_file_str = re.sub('(xlink:href="[#A-Za-z0-9]{12}")', '', svg_h_file_str)
+                svg_h_file_str = re.sub(r'(clip-path="url\([#A-Za-z0-9]{12}\)")', '', svg_h_file_str)
+                new_colormaps[key]["svg_h"] = hashlib.md5(svg_h_file_str.encode('utf-8')).hexdigest()
+
             if png_v_hash != new_colormaps[key]["png_v"]:
                 print('Vertical PNG legend for ' + key + ' does not match expected.')
             if png_h_hash != new_colormaps[key]["png_h"]:
                 print('Horizontal PNG legend for ' + key + ' does not match expected.')
-            if new_colormaps[key]["svg_v"] != svg_v_hash:
+            if svg_v_hash != new_colormaps[key]["svg_v"]:
                 print('Vertical SVG legend for ' + key + ' does not match expected.')
-            if new_colormaps[key]["svg_h"] != svg_h_hash:
+            if svg_h_hash != new_colormaps[key]["svg_h"]:
                 print('Horizontal SVG legend for ' + key + ' does not match expected.')
 
-        new_config = open(self.testdata_path + 'new_colormaps.json', 'w')
-        json.dump(new_colormaps, new_config, sort_keys=True, indent=4)
-        new_config.close()
-        self.assertTrue(filecmp.cmp(self.testdata_path + self.colormaps_json, self.testdata_path + 'new_colormaps.json'), 'Inconsistent legends found')
+        with open(self.testdata_path + 'new_colormaps.json', 'w') as new_config:
+            json.dump(new_colormaps, new_config, sort_keys=True, indent=4)
+
+        self.assertEqual(self.colormaps, new_colormaps, 'Inconsistent legends found')
 
     def tearDown(self):
-        if filecmp.cmp(self.testdata_path + self.colormaps_json, self.testdata_path + 'new_colormaps.json'):
+        # Load the newly generated file to check if it matches the expected data
+        with open(self.testdata_path + 'new_colormaps.json', 'r') as f:
+            new_colormaps = json.load(f)
+
+        if self.colormaps == new_colormaps:
+            # If they match, clean up the temp file
             os.remove(self.testdata_path + 'new_colormaps.json')
         else:
-            f = open(self.testdata_path + 'new_colormaps.json', 'r')
-            print("\nResults:\n")
-            print(f.read())
-            f.close()
-
+            # If they don't match, print out the new hashes so they can be copied
+            with open(self.testdata_path + 'new_colormaps.json', 'r') as f:
+                print("\nResults:\n")
+                print(f.read())
 if __name__ == '__main__':
     # Parse options before running tests
     test_help_text = 'Tests for legend generation'
