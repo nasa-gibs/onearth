@@ -291,6 +291,9 @@ static void bbox_to_tile(const TiledRaster &raster, size_t level, const bbox_t &
     if (y - br_tile.y > 0.5 / raster.pagesize.y) br_tile.y++;
 }
 
+// Internal status, every input tile was empty, there is nothing to resample
+#define ALL_EMPTY_INPUT HTTP_NO_CONTENT
+
 // Fetches and decodes all tiles between tl and br, writes output in buffer
 // aligned as a single raster
 // Returns APR_SUCCESS if everything is fine, otherwise an HTTP error code
@@ -321,6 +324,19 @@ static apr_status_t retrieve_source(request_rec* r, work& info, void** buffer, i
 
     // Count of tiles with data
     int count = 0;
+    // Count of input tiles that had no data, either because they were marked
+    // empty or because the source request returned 404
+    int empty_count = 0;
+    // The buffer above is one large block containing all requested source tiles.
+    // Each source tile occupies its own rectangular section of that block, and
+    // the pointer `b` below points to the beginning of the current tile's section.
+    // When a tile has no data, nothing is decoded into its section, so it remains
+    // filled with zero bytes from apr_pcalloc(). For paletted PNGs, zero is a real
+    // color index and may be opaque rather than transparent. Keep the section's
+    // address here so it can be filled with the correct transparent index after a
+    // data tile provides the palette information. The pointers refer to the existing
+    // buffer; this vector does not allocate or own any tile data.
+    std::vector<char *> empty_slots;
     const char* user_agent = apr_table_get(r->headers_in, "User-Agent");
     user_agent = (user_agent == nullptr) ? USER_AGENT :
         apr_pstrcat(r->pool, USER_AGENT ", ", user_agent, NULL);
@@ -394,17 +410,20 @@ static apr_status_t retrieve_source(request_rec* r, work& info, void** buffer, i
                 "Subrequest %s failed, status %u", sub_uri, rr_status);
             if (rr_status != HTTP_NOT_FOUND)
                 return rr_status;
-            continue; // Ignore not found errors, assume empty (zero)
+            // The source tile is missing. Its section of the mosaic buffer is
+            // still zero-filled, so remember where that section starts. It will
+            // be changed to the layer's transparent value after the other source
+            // tiles have been decoded.
+            empty_slots.push_back(static_cast<char *>(b));
+            continue;
         }
-        if (http_status != HTTP_NOT_FOUND) {
+        if (HTTP_NOT_FOUND == http_status)
+            empty_slots.push_back(static_cast<char *>(b));
+        else {
             apr_uint64_t etag;
             int empty_flag = 0;
             if (nullptr != ETagIn) {
                 etag = base32decode(ETagIn, &empty_flag);
-                if (empty_flag) {
-                    count++;
-                    continue; // Ignore empty input tiles
-                }
             }
             else { // Input came without an ETag, make one up
                 etag = rctx.size; // Start with the input tile size
@@ -418,6 +437,23 @@ static apr_status_t retrieve_source(request_rec* r, work& info, void** buffer, i
                     etag ^= *reinterpret_cast<apr_uint64_t*>(tptr);
                 }
             }
+
+            if (empty_flag) {
+                // An empty tile response is a complete image intended to be sent
+                // directly to a client; it is not necessarily in the same format
+                // or number of bands as this source raster, so do not decode it
+                // into the mosaic. Leave this section zero-filled for now and
+                // record its address so it can be corrected after a real source
+                // tile reveals the layer's palette.
+                empty_count++;
+                empty_slots.push_back(static_cast<char *>(b));
+                // Empty source tiles are placeholders, not data that contributes to the
+                // reprojected image's cache identity. Do not combine their ETags into
+                // etag_out. If every source tile is empty, etag_out remains equal to the
+                // configured seed, allowing the handler to mark the output as an empty tile.
+                continue;
+            }
+
             // Build up the outgoing ETag
             etag_out = (etag_out << 8) | (0xff & (etag_out >> 56)); // Rotate existing tag
             etag_out ^= etag; // And combine it with the incoming tile etag
@@ -437,7 +473,34 @@ static apr_status_t retrieve_source(request_rec* r, work& info, void** buffer, i
     }
     
     ap_remove_output_filter(rf);
-    return count ? APR_SUCCESS : HTTP_NOT_FOUND;
+
+    if (0 == count) // Nothing was decoded, there is nothing to resample
+        return empty_count ? ALL_EMPTY_INPUT : HTTP_NOT_FOUND;
+
+    // A missing source tile left its section of the mosaic as zero bytes. For
+    // a paletted PNG, those bytes are interpreted as palette index 0, which can
+    // be an opaque color. Find the palette entry whose alpha value is zero, then
+    // write that index into every previously recorded empty section. This must
+    // happen before resampling, so the transparent value is carried through to
+    // the output tile just like real source pixels.
+    if (!empty_slots.empty() && PNG_COLOR_TYPE_PALETTE == ct) {
+        int transparent_index = 0;
+        for (int i = 0; i < num_trans; i++) {
+            if (0 == trans[i]) { // This palette entry is fully transparent.
+                transparent_index = i;
+                break;
+            }
+        }
+        int line_stride = int(br.x - tl.x) * input_line_width;
+        if (transparent_index) {
+            for (auto slot : empty_slots) {
+                for (size_t line = 0; line < cfg->inraster.pagesize.y; line++)
+                    memset(slot + line * line_stride, transparent_index, input_line_width);
+            }
+        }
+    }
+
+    return APR_SUCCESS;
 }
 
 // Interpolation line, contains the ordinal of the line above and the relative weight for it (never zero)
@@ -637,12 +700,12 @@ static int handler(request_rec *r)
         !cfg->arr_rxp || !requestMatches(r, cfg->arr_rxp))
         return DECLINED;
     ap_log_rerror(APLOG_MARK, APLOG_DEBUG, 0, r, "step=Start Retile");
-    int ct;
+    int ct = -1; // Negative until a source tile is decoded
     png_colorp png_palette;
     png_bytep png_trans;
     png_palette = (png_colorp)apr_pcalloc(r->pool, 256 * sizeof(png_color));
     png_trans = (png_bytep)apr_pcalloc(r->pool, 256 * sizeof(unsigned char));
-    int num_trans;
+    int num_trans = 0;
 
     work info = {0};
     info.c = cfg;
@@ -692,7 +755,12 @@ static int handler(request_rec *r)
     // Incoming tiles buffer
     void *buffer = NULL;
     apr_status_t status = retrieve_source(r, info, &buffer, ct, png_palette, png_trans, num_trans);
-    if (APR_SUCCESS != status) {
+    // Every input tile was empty, so is the output. The source empty tile can't be
+    // used, it has the source page size, so the blank is generated below instead
+    const bool all_empty = (ALL_EMPTY_INPUT == status);
+    if (all_empty && cfg->raster.missing.data.size)
+        return sendEmptyTile(r, cfg->raster.missing);
+    if (!all_empty && APR_SUCCESS != status) {
         if (HTTP_NOT_FOUND != status) {
             LOG(r, "Receive failed with code %d for %s", status, r->uri);
             return status;
@@ -717,24 +785,35 @@ static int handler(request_rec *r)
     raw.size = static_cast<int>(cfg->raster.pagesize.x * cfg->raster.pagesize.y * pixel_size);
     raw.buffer = static_cast<char *>(apr_palloc(r->pool, raw.size));
 
-    // Set up the input and output 2D interpolation buffers
-    interpolation_buffer ib = { buffer, cfg->inraster.pagesize, pixel_size };
-    // The input buffer contains multiple input pages
-    ib.size.x *= (info.br.x - info.tl.x);
-    ib.size.y *= (info.br.y - info.tl.y);
-    DEBUG_dump_interpolation_buffer(ib, "/data/temp/ib.pgm");
-    interpolation_buffer ob = { raw.buffer, cfg->raster.pagesize, pixel_size };
+    if (all_empty) {
+        // A blank tile, the value is zero. For a paletted output that is a valid
+        // color index, so it is also declared transparent
+        memset(raw.buffer, 0, raw.size);
+        if (IMG_PNG == cfg->inraster.format && 1 == cfg->raster.pagesize.c) {
+            ct = PNG_COLOR_TYPE_PALETTE;
+            num_trans = 1; // png_trans is zeroed, entry zero is fully transparent
+        }
+    }
+    else {
+        // Set up the input and output 2D interpolation buffers
+        interpolation_buffer ib = { buffer, cfg->inraster.pagesize, pixel_size };
+        // The input buffer contains multiple input pages
+        ib.size.x *= (info.br.x - info.tl.x);
+        ib.size.y *= (info.br.y - info.tl.y);
+        DEBUG_dump_interpolation_buffer(ib, "/data/temp/ib.pgm");
+        interpolation_buffer ob = { raw.buffer, cfg->raster.pagesize, pixel_size };
 
-    iline *table = static_cast<iline *>(apr_palloc(r->pool, static_cast<apr_size_t>(sizeof(iline)*(ob.size.x + ob.size.y))));
-    iline *ytable = table + ob.size.x;
+        iline *table = static_cast<iline *>(apr_palloc(r->pool, static_cast<apr_size_t>(sizeof(iline)*(ob.size.x + ob.size.y))));
+        iline *ytable = table + ob.size.x;
 
-    // The x dimension scaling is always linear
-    prep_x(info, table);
-    adjust_itable(table, static_cast<int>(ob.size.x), static_cast<unsigned int>(ib.size.x - 1));
-    prep_y(info, ytable, cyf[cfg->code]);
-    adjust_itable(ytable, static_cast<int>(ob.size.y), static_cast<unsigned int>(ib.size.y - 1));
-    resample(cfg, table, ib, ob);    // Perform the actual resampling
-    DEBUG_dump_interpolation_buffer(ob, "/data/temp/ob.pgm");
+        // The x dimension scaling is always linear
+        prep_x(info, table);
+        adjust_itable(table, static_cast<int>(ob.size.x), static_cast<unsigned int>(ib.size.x - 1));
+        prep_y(info, ytable, cyf[cfg->code]);
+        adjust_itable(ytable, static_cast<int>(ob.size.y), static_cast<unsigned int>(ib.size.y - 1));
+        resample(cfg, table, ib, ob);    // Perform the actual resampling
+        DEBUG_dump_interpolation_buffer(ob, "/data/temp/ob.pgm");
+    }
 
     // A buffer for the output tile
     storage_manager dst;
@@ -760,11 +839,9 @@ static int handler(request_rec *r)
         png_params params(outraster);
         if (cfg->quality < 10) // Otherwise use the default of 6
             params.compression_level = static_cast<int>(cfg->quality);
-        if (cfg->has_transparency)
+        if (cfg->has_transparency || num_trans > 0)
             params.has_transparency = true;
-        if (png_trans != NULL)
-         	params.has_transparency = true;
-        if (png_palette != NULL) {
+        if (ct >= 0) { // Only if a source tile was actually decoded
         	params.color_type = ct;
 			params.bit_depth = 8;
         }
