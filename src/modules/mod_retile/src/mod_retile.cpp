@@ -324,8 +324,7 @@ static apr_status_t retrieve_source(request_rec* r, work& info, void** buffer, i
 
     // Count of tiles with data
     int count = 0;
-    // Count of input tiles that had no data, either because they were marked
-    // empty or because the source request returned 404
+    // Count of input tiles that had no data
     int empty_count = 0;
     // The buffer above is one large block containing all requested source tiles.
     // Each source tile occupies its own rectangular section of that block, and
