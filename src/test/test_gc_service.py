@@ -522,6 +522,50 @@ class TestDateService(unittest.TestCase):
 
         self.test_apache_configs = []
 
+    def test_gc_layer_config_with_whitespace_only_lines(self):
+        # A layer config line holding nothing but spaces or tabs is blank as far as YAML is
+        # concerned, and the Python configuration tools read such a config without complaint.
+        # The Lua YAML parser used to throw on one, which silently dropped the layer from the
+        # GetCapabilities document.
+
+        apache_config = self.set_up_gc_service(
+            'test_gc_layer_config_with_whitespace_only_lines', 'EPSG:4326')
+
+        # Create and write layer config, then sprinkle whitespace-only lines through it
+        layer = TEST_LAYERS['test_1']
+        layer_config_path = self.write_config_for_test_layer(layer)
+        with open(layer_config_path, 'r') as f:
+            layer_config = f.read()
+        layer_config = layer_config.replace('\nmime_type:', '\n   \nmime_type:')
+        layer_config = layer_config.rstrip('\n') + '\n  \n'
+        with open(layer_config_path, 'w') as f:
+            f.write(layer_config)
+
+        # Download GC file
+        url = apache_config['endpoint'] + '?request=wmtsgetcapabilities'
+        r = requests.get(url)
+
+        if not DEBUG:
+            os.remove(layer_config_path)
+
+        self.assertEqual(
+            r.status_code, 200,
+            'Error downloading GetCapabilities file from url: {}.'.format(url))
+
+        try:
+            gc_dom = etree.fromstring(r.text)
+        except etree.XMLSyntaxError as e:
+            self.fail('Response for url: {} is not valid xml. Error: {}'.format(url, e))
+
+        identifiers = [
+            elem.findtext('{http://www.opengis.net/ows/1.1}Identifier')
+            for elem in gc_dom.find('{*}Contents').findall('{*}Layer')
+        ]
+        self.assertIn(
+            layer['layer_id'], identifiers,
+            'Layer {} was dropped from the GetCapabilities document because its config '
+            'contains whitespace-only lines. Url: {}'.format(layer['layer_id'], url))
+
     def test_gc_layer_info(self):
         # Check that <Layer> block for a static layer is being generated
         # correctly

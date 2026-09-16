@@ -1,0 +1,9 @@
+layer_id: "static_raster_test"
+layer_title: "Static Raster Test"
+layer_name: "static_raster_test tileset"
+projection: "EPSG:4326"
+tilematrixset: "1km"
+mime_type: "image/png"
+static: true
+abstract: "static_raster_test abstract"
+wms_layer_group: "/Reference"

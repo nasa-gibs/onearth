@@ -346,6 +346,40 @@ configuration layer configuration is included at the end of the file.
 For layer configurations for brunsli-compressed layers, the `mime_type` must be set to `image/x-j`. This applies for brunsli-compressed ZENJPEG source layers as well.
 Layer configurations for converted brunsli-compressed ZENJPEG layers must still use `image/png`.
 
+### Required for WMS Vector Layers
+
+Vector layers (`mime_type: "application/vnd.mapbox-vector-tile"`) are served over WMS from
+shapefiles rather than from the layer's MVT-MRF. Each shapefile that makes up the layer gets an
+entry under `shapefile_configs`:
+
+```
+shapefile_configs:
+- layer_id: "Layer identifier used for the MapServer LAYER -- usually the same as the layer's layer_id"
+  layer_title: "MapServer LAYER title"
+  layer_style: "Path to the file holding the MapServer CLASS/STYLE block for this layer"
+  source_shapefile:
+    data_file_uri: "Location of the shapefile(s) -- see below"
+    feature_type: "MapServer layer type: POINT, LINE or POLYGON"
+```
+
+`data_file_uri` may name either a directory or a single shapefile, and that choice is what
+decides whether the layer is treated as temporal or static:
+
+* **Temporal layers** point at the *directory* holding the layer's dated shapefiles, e.g.
+  `'{SHAPEFILE_BUCKET}/epsg4326'`. The generated mapfile appends MapServer runtime
+  substitutions for the dated subdirectory and filename, which the WMS time service fills in
+  per request from the layer's `time_config`.
+* **Static layers** point straight at the `.shp` file, e.g.
+  `'{SHAPEFILE_BUCKET}/epsg4326/Reference_Features/Reference_Features.shp'`. There is no date
+  to resolve, so the path is used exactly as configured and no time service lookup happens.
+  Set `static: true` and leave `time_config` out so the layer is also advertised without a
+  TIME dimension in GetCapabilities.
+
+`{SHAPEFILE_BUCKET}` is replaced with the `SHAPEFILE_BUCKET` container variable, or with
+`/onearth/shapefiles/` when that variable isn't set.
+
+Vector layers also need `wms_layer_group` to be grouped in the WMS GetCapabilities document.
+
 ### Optional for Time Service
 ```
 time_config: Custom time period configuration for layer

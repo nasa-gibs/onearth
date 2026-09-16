@@ -199,7 +199,6 @@ outfilename = Path(endpoint_config['mapserver']['mapfile_location'])
 header = Path(endpoint_config['mapserver']['mapfile_header'])
 redirect_endpoint = Path(strip_trailing_slash(endpoint_config['mapserver']['redirect_endpoint']))
 epsg_code = endpoint_config['epsg_code']
-default_datetime = None
 
 # Get layer configs
 layer_configs = get_layer_configs(endpoint_config)
@@ -250,16 +249,18 @@ for layer in layers:
         template_string = template_string.replace(replace_with_local, 'http://onearth-tile-services')
 
     dimension_info = ''
-    validation_info = VALIDATION_TEMPLATE
     style_info = ''
-    
+    default_datetime = None
+
     dimension = layer.find('{*}Dimension')
     has_time = dimension is not None and dimension.findtext('{*}Identifier') == 'Time' or False
     if has_time:
         default_datetime = dimension.findtext('{*}Default')
         period_str = ','.join(elem.text for elem in dimension.findall("{*}Value"))
         dimension_info = DIMENSION_TEMPLATE.replace('{periods}', period_str).replace('{default}', default_datetime)
-        validation_info = VALIDATION_TEMPLATE.replace('{default}', default_datetime)
+    # Static layers have no date to snap to, so "default" is the only default_time they can take
+    default_time = default_datetime or 'default'
+    validation_info = VALIDATION_TEMPLATE.replace('{default}', default_time)
 
     # find the corresponding layer configuration and check the mime_type to see if it is vector data we should get from S3
     layer_config = next((lc for lc in layer_configs if layer_name + ".yaml" in lc['path']), False)
@@ -337,19 +338,23 @@ for layer in layers:
                     class_style = ''
                     print('ERROR: layer_style file not found', shp_config['layer_style'])
 
-                prefix = '/%{0}_PREFIX%'.format(shp_config['layer_id'])
-                shapefile = '%{0}_SHAPEFILE%.shp'.format(shp_config['layer_id'])
-                data_file_uri = Path(shp_config['source_shapefile']['data_file_uri'].replace('{SHAPEFILE_BUCKET}', shapefile_bucket) + prefix + shapefile)
+                source_uri = shp_config['source_shapefile']['data_file_uri'].replace('{SHAPEFILE_BUCKET}', shapefile_bucket)
+                # A source_shapefile that names a .shp outright is static -- there's no date for the
+                # WMS time service to resolve into PREFIX/SHAPEFILE, so take the path as configured
+                if source_uri.lower().endswith('.shp'):
+                    data_file_uri = Path(source_uri)
+                    shapefile_validation = ''
+                else:
+                    prefix = '/%{0}_PREFIX%'.format(shp_config['layer_id'])
+                    shapefile = '%{0}_SHAPEFILE%.shp'.format(shp_config['layer_id'])
+                    data_file_uri = Path(source_uri + prefix + shapefile)
 
-                shapefile_validation = '''"{0}_PREFIX"   "^."
+                    shapefile_validation = '''"{0}_PREFIX"   "^."
             "default_{0}_PREFIX"          ""
             "{0}_SHAPEFILE"   "^."
             "default_{0}_SHAPEFILE"          ""
             '''.format(shp_config['layer_id'])
-                validation_info = VALIDATION_TEMPLATE.replace('{shapefile_validation}', shapefile_validation)
-                
-                if default_datetime:
-                    validation_info = validation_info.replace('{default}', default_datetime)
+                validation_info = VALIDATION_TEMPLATE.replace('{shapefile_validation}', shapefile_validation).replace('{default}', default_time)
 
                 new_layer_string = bulk_replace(template_string, [('${layer_name}', shp_config['layer_id']),
                                                                   ('${layer_type}', shp_config['source_shapefile']['feature_type']),
