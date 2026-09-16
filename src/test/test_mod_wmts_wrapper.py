@@ -1051,7 +1051,7 @@ class TestModWmtsWrapper(unittest.TestCase):
         empty_tile_path = '/etc/onearth/empty_tiles/'
         make_dir_tree(empty_tile_path, ignore_existing=True)
         empty_tile = os.path.join(empty_tile_path, config_prefix + '_empty.png')
-        shutil.copy(os.path.join(os.getcwd(), 'mod_wmts_wrapper_test_data',
+        shutil.copy(os.path.join(os.getcwd(), 'mrfgen_files', 'empty_tiles',
                                  'Blank_RGBA_512.png'), empty_tile)
 
         mrf_config = bulk_replace(
