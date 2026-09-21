@@ -472,13 +472,14 @@ Tests that valid tile requests return the expected tile data and response header
 13. **`test_mod_reproject_nodate_tile`** -- Requests a tile from a static (no-date) reprojection layer and verifies tile contents
 14. **`test_mod_reproject_default_tile`** -- Requests a tile using `time=default` from a date-enabled reprojection layer and verifies tile contents
 15. **`test_mod_reproject_date_tile`** -- Requests tiles from a date-enabled reprojection layer using specific dates and verifies tile contents
+16. **`test_mod_reproject_paletted_empty_source_tile`** -- Requests a reprojected one-band paletted PNG containing an empty source page and verifies the output is 256x256, preserves the palette format, and uses the transparent nodata index instead of palette index 0
 
 **ZenJPEG and Brunsli tiles:**
 
-16. **`test_zenjpeg_source_mrf_date_yeardir_tile`** -- Requests a tile served from a ZenJPEG source MRF with a year-directory layout and verifies tile contents
-17. **`test_zenjpeg_convert_mrf_date_yeardir_tile`** -- Requests a tile from a ZenJPEG-to-PNG converted MRF with a year-directory layout and verifies tile contents
-18. **`test_brunsli_mrf_date_yeardir_tile_REST`** -- Requests a Brunsli-compressed MRF tile via REST with a year-directory layout and verifies tile contents
-19. **`test_brunsli_mrf_date_yeardir_tile_kvp`** -- Requests a Brunsli-compressed MRF tile via KvP (with a millisecond timestamp) and verifies tile contents
+17. **`test_zenjpeg_source_mrf_date_yeardir_tile`** -- Requests a tile served from a ZenJPEG source MRF with a year-directory layout and verifies tile contents
+18. **`test_zenjpeg_convert_mrf_date_yeardir_tile`** -- Requests a tile from a ZenJPEG-to-PNG converted MRF with a year-directory layout and verifies tile contents
+19. **`test_brunsli_mrf_date_yeardir_tile_REST`** -- Requests a Brunsli-compressed MRF tile via REST with a year-directory layout and verifies tile contents
+20. **`test_brunsli_mrf_date_yeardir_tile_kvp`** -- Requests a Brunsli-compressed MRF tile via KvP (with a millisecond timestamp) and verifies tile contents
 
 ## WMTS/TWMS Helper Scripts Tests:
 
