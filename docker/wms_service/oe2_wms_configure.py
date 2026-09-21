@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import json
 import requests
 import sys
 import yaml
@@ -119,6 +120,14 @@ def strip_decode_bytes_format(string):
         return match.group(match.lastindex)
     return string
 
+def get_group_names(layer_group_path):
+    # MapServer creates a WMS group layer for each element of a (possibly nested) wms_layer_group path
+    return [name for name in str(layer_group_path).split('/') if name]
+
+def get_layer_group_map_path(mapfile_location):
+    # Must match the location used by make_wms_time_endpoint.lua
+    return Path(re.sub(r'\.map$', '', str(mapfile_location)) + '_layer_groups.json')
+
 def bulk_replace(source_str, replace_list):
     out_str = source_str
     for item in replace_list:
@@ -217,6 +226,9 @@ gc_content = get_gc(gc_url)
 root = etree.fromstring(gc_content)
 layers = root.find('{*}Contents').findall('{*}Layer')
 layer_strings = []
+# Maps each WMS group layer name to the vector layers it contains, so that the WMS time service can
+# resolve shapefile paths for group requests
+layer_groups = {}
 
 tilematrixsets = root.find('{*}Contents').findall('{*}TileMatrixSet')
 tm = tilematrixsets[0].findall('{*}TileMatrix')
@@ -264,10 +276,16 @@ for layer in layers:
     # find the corresponding layer configuration and check the mime_type to see if it is vector data we should get from S3
     layer_config = next((lc for lc in layer_configs if layer_name + ".yaml" in lc['path']), False)
     wms_layer_group = ""
+    layer_group_path = ""
     offsite = ""
     if layer_config:
         try:
-            wms_layer_group = '"wms_layer_group"       "{0}"'.format(layer_config['config']['wms_layer_group'])
+            layer_group_path = layer_config['config']['wms_layer_group']
+            wms_layer_group = '"wms_layer_group"       "{0}"'.format(layer_group_path)
+            # Known groups with no vector members need no shapefile lookups, but must still be listed
+            # so that the WMS time service can tell them apart from individual layers
+            for group_name in get_group_names(layer_group_path):
+                layer_groups.setdefault(group_name, [])
         except KeyError:
             print("WARN: Layer config {0} has no field 'wms_layer_group'".format(layer_config['path']))
 
@@ -326,6 +344,8 @@ for layer in layers:
     # handle vector layers
     if layer_config and resource_url.get('format') == 'application/vnd.mapbox-vector-tile':
         style_info = '"wms_enable_request"    "GetLegendGraphic"'
+        for group_name in get_group_names(layer_group_path):
+            layer_groups[group_name].append(layer_name)
         with open(MAPFILE_TEMPLATE, 'r', encoding='utf-8') as f:
             template_string = f.read()
         try:
@@ -440,6 +460,12 @@ with open(str(outfilename)+'_tmp', 'w+', encoding='utf-8') as outfile:
     outfile.write('END')
 shutil.move(str(outfilename)+'_tmp', outfilename)
 print('Generated ' + str(outfilename))
+
+group_map_filename = get_layer_group_map_path(outfilename)
+with open(str(group_map_filename)+'_tmp', 'w+', encoding='utf-8') as outfile:
+    json.dump(layer_groups, outfile, indent=2, sort_keys=True)
+shutil.move(str(group_map_filename)+'_tmp', group_map_filename)
+print('Generated ' + str(group_map_filename))
 
 with open(APACHE_CONFIG, 'r+', encoding='utf-8') as apache_config:
     config_string = apache_config.read()

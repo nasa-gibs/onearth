@@ -605,7 +605,60 @@ The following tests are implemented in `test_mod_wmts_wrapper.py`:
 55. **test_brunsli_mrf_date_yeardir_tile_REST**: Brunsli-compressed tile (REST)
 56. **test_brunsli_mrf_date_yeardir_tile_kvp**: Brunsli-compressed tile (KVP)
 
---------
+## mapserver Tests
+
+The following 49 tests are implemented in `test_mapserver.py`, in source order. They exercise WMS/WFS requests through MapServer, including time handling, vector/shapefile layers, group layers, reprojection, format conversion, and error responses.
+
+1. **`test_request_wms_no_time_jpg`**: Request a current JPEG without `TIME`.
+2. **`test_request_wms_no_time_png`**: Request a current PNG without `TIME`.
+3. **`test_request_wms_default_time_jpg`**: Request a JPEG using `TIME=default`.
+4. **`test_request_wms_default_time_png`**: Request a PNG using `TIME=default`.
+5. **`test_request_wms_date_layer`**: Request a dated tile from a year-based layer.
+6. **`test_request_wms_date_range_layer`**: Request a tile using a date range.
+7. **`test_request_wms_date_range__interval_layer`**: Request a tile using a date range with an interval.
+8. **`test_request_wms_date_url_encoded_layer`**: Request a tile using a URL-encoded datetime range.
+9. **`test_wms_get_capabilities_1_1_1`**: Validate WMS 1.1.1 GetCapabilities output.
+10. **`test_wms_get_capabilities_1_3_0`**: Validate WMS 1.3.0 GetCapabilities output.
+11. **`test_wfs_get_capabilities_2_0_0`**: Validate WFS 2.0.0 GetCapabilities output.
+12. **`test_wms_get_capabilities_version_error`**: Reject an unsupported WMS GetCapabilities version.
+13. **`test_wfs_get_capabilities_version_error`**: Reject an unsupported WFS GetCapabilities version.
+14. **`test_request_wms_layer_error`**: Handle an unknown WMS layer.
+15. **`test_request_wms_datetime_with_regular_time`**: Request multiple layers using subdaily and daily time values.
+16. **`test_request_wms_with_milliseconds`**: Request a subdaily time containing milliseconds and verify they are ignored.
+17. **`test_request_wms_datesnap`**: Snap a requested date to an available date.
+18. **`test_request_wms_datesnap_multilayer`**: Snap a date for multiple layers.
+19. **`test_request_wms_datesnap_outofrange`**: Handle a datesnap request outside the available range.
+20. **`test_request_wms_datesnap_some_layers_outofrange`**: Handle a multilayer datesnap request where only some layers are out of range.
+21. **`test_request_wms_reprojection`**: Request a dated layer reprojected from EPSG:4326 to EPSG:3857.
+22. **`test_request_wms_reprojection_multilayer`**: Request multiple layers reprojected to EPSG:3857.
+23. **`test_request_wms_subdaily_timesnap`**: Snap a subdaily time to an available datetime.
+24. **`test_request_wms_from_vector`**: Render a time-enabled vector source as an image.
+25. **`test_request_wfs_geojson`**: Request GeoJSON from a vector source.
+26. **`test_request_wfs_csv`**: Request CSV from a vector source.
+27. **`test_request_wfs_geojson_with_time`**: Request time-filtered GeoJSON from a vector source.
+28. **`test_request_wfs_csv_with_time`**: Request time-filtered CSV from a vector source.
+29. **`test_request_wms_baddate`**: Handle an invalid calendar date.
+30. **`test_request_wms_badtime`**: Reject an invalid time value with an XML error response.
+31. **`test_request_wms_no_layer_error`**: Handle a GetMap request with no layers.
+32. **`test_request_wms_multilayer`**: Render multiple layers in one GetMap request.
+33. **`test_request_wms_getlegendgraphic`**: Request a WMS GetLegendGraphic response.
+34. **`test_request_group_layer`**: Render an OrbitTracks group and verify its underlying Points and Lines layers.
+35. **`test_wms_status`**: Render the raster and vector status layers together.
+36. **`test_wms_no_wmscgi`**: Rewrite a WMS request that omits `wms.cgi`.
+37. **`test_wms_getlegendgraphic_with_wmscgi`**: Request a legend using a URL containing `wms.cgi`.
+38. **`test_wms_getlegendgraphic_no_wmscgi`**: Rewrite and serve a legend request that omits `wms.cgi`.
+39. **`test_request_missing_shapefile`**: Verify the response for a vector layer whose shapefile is missing.
+40. **`test_request_zenjpeg_convert_jpeg`**: Render a ZenJPEG layer as JPEG.
+41. **`test_request_zenjpeg_convert_png`**: Render a ZenJPEG layer as PNG.
+42. **`test_request_zenjpeg_convert_multilayer_png`**: Render a ZenJPEG layer with another layer as PNG.
+43. **`test_request_zenjpeg_source_jpeg`**: Reject a direct request for a ZenJPEG source layer when appropriate.
+44. **`test_request_brunsli_zenjpeg_convert_png`**: Render a Brunsli-ZenJPEG layer as PNG.
+45. **`test_request_invalid_getmap_format`**: Reject an invalid WMS GetMap format.
+46. **`test_request_invalid_getfeature_format`**: Reject an invalid WFS GetFeature output format.
+47. **`test_request_brunsli_jpeg`**: Render a Brunsli-compressed layer as JPEG.
+48. **`test_wms_static_best_shapefile`**: Render a static best layer from a shapefile.
+49. **`test_wms_group_layer_with_shapefile`**: Render a WMS group containing a shapefile layer and resolve its runtime shapefile path.
+
 ## image_compare.py Tests
 
 The following tests are implemented in `test_image_compare.py`:

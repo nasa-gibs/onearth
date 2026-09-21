@@ -876,6 +876,28 @@ class TestMapserver(unittest.TestCase):
         self.assertTrue(check_result, 'static best shapefile layer request result does not match expected. URL: ' + req_url)
         rmtree(dest_dir)
 
+    def test_wms_group_layer_with_shapefile(self):
+        """
+        50. Tests requesting a WMS group layer ("Settlements") that contains a vector layer
+        (GRUMP_Settlements). The WMS time service must resolve the shapefile of each layer in the
+        group, otherwise MapServer fails with "msShapefileOpen(): The requested shapefile cannot be found."
+        """
+        dest_dir = Path('/onearth/shapefiles/epsg4326/GRUMP_Settlements/')
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        # Copy Vector Status for dummy data - we just need to check that MapServer reads from the expected location
+        for file_path in Path('/home/oe2/onearth/src/test/mapserver_test_data/test_imagery/Vector_Status/2021/').iterdir():
+            if file_path.is_file():
+                copy(file_path, dest_dir / file_path.name.replace('Vector_Status-2021184000000', 'GRUMP_Settlements'))
+
+        ref_hash = '8847f751293d470c3dd84937251d8233'
+        req_url = 'http://localhost/wms/test/wms.cgi?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image/jpeg&TRANSPARENT=true&LAYERS=Settlements&CRS=EPSG:3857&STYLES=&WIDTH=256&HEIGHT=256&BBOX=-20037508.34,-20037508.34,20037508.34,20037508.34'
+        if DEBUG:
+            print('\nTesting: Request group layer containing a shapefile')
+            print('URL: ' + req_url)
+        check_result = check_tile_request(req_url, ref_hash)
+        self.assertTrue(check_result, 'Group layer containing a shapefile request result does not match expected. URL: ' + req_url)
+        rmtree(dest_dir)
+
     # TEARDOWN
 
     @classmethod
