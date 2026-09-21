@@ -172,3 +172,14 @@ RUN rm -rf /tmp/*
 
 ARG ONEARTH_VERSION
 ENV ONEARTH_VERSION=$ONEARTH_VERSION
+
+# Add non-root user
+RUN groupadd www-data && useradd -g www-data www-data
+RUN chmod 1777 /tmp && \
+    chown -hR www-data:www-data /home/oe2 && \
+    chown -hR www-data:www-data /var/log
+
+# Change user
+USER www-data
+
+WORKDIR /home/oe2/onearth

@@ -22,7 +22,7 @@ set -evx
 if [ "$2" = "test_mapserver.py" ]; then
   sh start_ci2.sh
 else
-  mkdir /build
+  mkdir -p /build
 fi
 
 cp -R /test /build/
@@ -32,7 +32,10 @@ cp -R /test /build/
   python3 "$SCRIPT_NAME" -o /results/"$SCRIPT_NAME""_test_results.xml"
 )
 
-chown "$DOCKER_UID:$DOCKER_GID" /results/"$SCRIPT_NAME""_test_results.xml"
+# The image runs as the non-root www-data user, which cannot chown to an
+# arbitrary uid/gid. Keep this best-effort so it still works if the container
+# is run as root (e.g. with --user 0:0).
+chown "$DOCKER_UID:$DOCKER_GID" /results/"$SCRIPT_NAME""_test_results.xml" 2>/dev/null || true
 EOS
 chmod +x src/test/tmp/docker-script.sh
 
