@@ -22,6 +22,7 @@ local luaConfigTemplate = [[
 local onearth_wms_time = require "onearth_wms_time"
 local config = {
     layer_config_source="${config_loc}",
+    layer_group_map="${layer_group_map}",
     time_service_uri="${time_service_uri}",
     time_service_keys=${time_service_keys}
 }
@@ -108,6 +109,15 @@ local function create_config(endpointConfigFilename)
     local regexp = "wms"
     local luaConfigLocation = internalEndpoint .. "/" .. configPrefix .. ".lua"
 
+    -- Layer group map written by oe2_wms_configure.py alongside the mapfile
+    local layerGroupMapLocation = ""
+    local mapfileLocation = endpointConfig["mapserver"]["mapfile_location"]
+    if mapfileLocation then
+        layerGroupMapLocation = (mapfileLocation:gsub("%.map$", "")) .. "_layer_groups.json"
+    else
+        print("No mapserver/mapfile_location specified. WMS group layer requests won't resolve shapefiles.")
+    end
+
     -- Generate Apache config string
     local apacheConfig = apacheConfigTemplate:gsub("${internal_endpoint}", internalEndpoint)
         :gsub("${external_endpoint}", externalEndpoint)
@@ -116,6 +126,7 @@ local function create_config(endpointConfigFilename)
 
     -- Make and write Lua config
     local luaConfig = luaConfigTemplate:gsub("${config_loc}", layerConfigSource)
+        :gsub("${layer_group_map}", layerGroupMapLocation)
         :gsub("${time_service_uri}", dateServiceUri)
         :gsub("${time_service_keys}", dateServiceKeyString)
     lfs.mkdir(internalEndpoint)
