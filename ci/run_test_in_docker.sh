@@ -40,6 +40,10 @@ EOS
 chmod +x src/test/tmp/docker-script.sh
 
 mkdir -p src/test/results
+# The test image runs as the non-root www-data user, whose uid will not match
+# the CI agent's. Make the bind-mounted results directory writable by it, or
+# the suite cannot write its XML report.
+chmod a+rwX src/test/results
 docker run \
   --rm \
   -e ONEARTH_VERSION=test \
