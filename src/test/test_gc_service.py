@@ -23,7 +23,7 @@ import xmlrunner
 from optparse import OptionParser
 import subprocess
 import time
-import redis
+import valkey
 import requests
 from oe_test_utils import restart_apache, make_dir_tree, remove_redis_layer, seed_redis_data, xml_compare
 import shutil
@@ -286,9 +286,9 @@ def strip_ns(dom):
 
 def redis_running():
     try:
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         return r.ping()
-    except redis.exceptions.ConnectionError:
+    except valkey.exceptions.ConnectionError:
         return False
 
 def bulk_replace(source_str, replace_list):
@@ -3792,7 +3792,7 @@ class TestDateService(unittest.TestCase):
         layer_config_path = self.write_config_for_test_layer(layer)
 
         # Add config key to Redis so layer is recognized as valid
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         r.sadd('layer:{0}:config'.format(layer['layer_id']), 'P1D')
 
         redis_info = None
@@ -3809,7 +3809,7 @@ class TestDateService(unittest.TestCase):
         if not START_SERVER:
             os.remove(layer_config_path)
             # Clean up Redis config key
-            redis_client = redis.StrictRedis(host='localhost', port=6379, db=0)
+            redis_client = valkey.StrictValkey(host='localhost', port=6379, db=0)
             redis_client.delete('layer:{0}:config'.format(layer['layer_id']))
             if redis_info:
                 remove_redis_layer(redis_info)

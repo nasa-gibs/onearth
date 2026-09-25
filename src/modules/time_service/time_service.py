@@ -17,7 +17,7 @@ import time
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional, Tuple, Union
 from urllib.parse import parse_qs, unquote
-import redis
+import valkey
 
 
 class OnearthTimeService:
@@ -386,9 +386,9 @@ class OnearthTimeService:
         cluster_mode = options.get("cluster_mode", False)
 
         if cluster_mode:
-            # Use RedisCluster for cluster mode
-            from redis.cluster import RedisCluster
-            client = RedisCluster(
+            # Use ValkeyCluster for cluster mode
+            from valkey.cluster import ValkeyCluster
+            client = ValkeyCluster(
                 host=options["host"],
                 port=options.get("port", 6379),
                 decode_responses=True,  # Automatically decode bytes to strings
@@ -399,7 +399,7 @@ class OnearthTimeService:
             print(f"INFO: Redis Cluster mode enabled for host {options['host']}")
         else:
             # Use standard Redis client for single instance
-            client = redis.Redis(
+            client = valkey.Valkey(
                 host=options["host"],
                 port=options.get("port", 6379),
                 decode_responses=True,  # Automatically decode bytes to strings

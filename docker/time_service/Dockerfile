@@ -12,7 +12,7 @@ RUN dnf install -y \
         python3-mod_wsgi-5.0.0-4.el10 && \
 	dnf clean all
 
-# Install the time service Python module (includes redis-py and hiredis dependencies)
+# Install the time service Python module (includes valkey-py and libvalkey dependencies)
 WORKDIR /home/oe2/onearth/src/modules/time_service
 RUN pip install .
 

@@ -25,8 +25,8 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
 ]
 dependencies = [
-    "redis==6.2.0",
-    "hiredis==3.3.0"
+    "valkey==6.1.1",
+    "libvalkey==4.1.0"
 ]
 
 [project.urls]

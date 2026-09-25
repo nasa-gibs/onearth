@@ -74,7 +74,7 @@ be easily added.
 2. Install Redis. For CentOS 7, use `yum install redis`. Make sure the database
    is running.
 
-3. Install redis-py with pip
+3. Install valkey-py with pip
 
 4. Within the `onearth` repo, navigate to `src/modules/time_service`
 

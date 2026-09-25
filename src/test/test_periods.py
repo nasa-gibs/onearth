@@ -24,7 +24,7 @@ import xmlrunner
 from optparse import OptionParser
 from subprocess import Popen
 import time
-import redis
+import valkey
 from dateutil import relativedelta as rd
 import shutil
 
@@ -35,9 +35,9 @@ from oe_redis_utl import create_redis_client
 
 def redis_running():
     try:
-        r = redis.Redis(host='localhost', port=6379, db=0)
+        r = valkey.Valkey(host='localhost', port=6379, db=0)
         return r.ping()
-    except redis.exceptions.ConnectionError:
+    except valkey.exceptions.ConnectionError:
         return False
 
 DEBUG = False

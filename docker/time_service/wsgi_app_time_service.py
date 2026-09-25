@@ -28,10 +28,10 @@ def detect_cluster_mode(host, port=6379, timeout=10):
 
     try:
         # Try connecting as a cluster first
-        import redis
-        from redis.cluster import RedisCluster
+        import valkey
+        from valkey.cluster import ValkeyCluster
 
-        client = RedisCluster(
+        client = ValkeyCluster(
             host=host,
             port=port,
             decode_responses=True,
@@ -63,8 +63,8 @@ def detect_cluster_mode(host, port=6379, timeout=10):
         print(f"INFO: Cluster detection failed ({type(cluster_error).__name__}), trying single instance...")
 
         try:
-            import redis
-            client = redis.Redis(
+            import valkey
+            client = valkey.Valkey(
                 host=host,
                 port=port,
                 decode_responses=True,
@@ -105,7 +105,7 @@ print(f"INFO: Redis connection mode set to: {'CLUSTER' if REDIS_CLUSTER_MODE els
 
 
 # Create a single Redis handler at module level (initialized once when WSGI app loads)
-# redis-py handles all connection pooling internally, so we don't need custom pooling
+# valkey-py handles all connection pooling internally, so we don't need custom pooling
 # This handler is thread-safe and can be called concurrently by multiple threads
 time_service = OnearthTimeService()
 _redis_handler = time_service.time_service(
@@ -123,7 +123,7 @@ def application(environ, start_response):
     WSGI application for OnEarth Time Service.
 
     This is the main entry point for all time service requests. The handler
-    uses redis-py's built-in connection pooling, which is thread-safe and
+    uses valkey-py's built-in connection pooling, which is thread-safe and
     handles all connection management automatically.
     """
     start_time = time.time()
@@ -143,7 +143,7 @@ def application(environ, start_response):
         if 'UUID' not in headers:
             headers['UUID'] = 'wsgi-request'
 
-        # Call the time service handler (redis-py handles connection pooling internally)
+        # Call the time service handler (valkey-py handles connection pooling internally)
         response_body, response_headers, status_code = _redis_handler(query_string, headers, {})
 
         # Convert headers to list of tuples for WSGI
