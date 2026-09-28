@@ -61,6 +61,17 @@ local function join(arr, sep)
     return outStr
 end
 
+-- YAML treats a line of nothing but spaces or tabs as blank, but lua-yaml throws on one.
+-- The Python configuration tools parse such a config happily, so without this a config with
+-- stray trailing whitespace would fail to load here and nowhere else.
+local function normalizeYaml(text)
+    local lines = {}
+    for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+        lines[#lines + 1] = line:match("^%s*$") and "" or line
+    end
+    return table.concat(lines, "\n")
+end
+
 -- The optional tag is so that we return an empty string if the user specified 
 -- the query parameter but didnt give it a value. This is allowed if the query parameter is optional
 local function get_query_param(param, query_string, optional)
@@ -376,7 +387,7 @@ end
 local function makeTiledGroupFromConfig(filename, tmsDefs, epsgCode, targetEpsgCode)
     -- Load and parse the YAML config file
     local configFile = assert(io.open(filename, "r"))
-    local status, config = pcall(yaml.eval, configFile:read("*all"))
+    local status, config = pcall(yaml.eval, normalizeYaml(configFile:read("*all")))
     if not status then
         print("ERROR: Failed to parse config " .. filename .. ": " .. config)
         return nil
@@ -591,7 +602,7 @@ end
 local function makeTWMSGCLayer(filename, tmsDefs, tmsLimitsDefs, dateList, epsgCode, targetEpsgCode)
     -- Load and parse the YAML config file
     local configFile = assert(io.open(filename, "r"))
-    local status, config = pcall(yaml.eval, configFile:read("*all"))
+    local status, config = pcall(yaml.eval, normalizeYaml(configFile:read("*all")))
     if not status then
         print("ERROR: Failed to parse config " .. filename .. ": " .. config)
         return nil
@@ -660,7 +671,7 @@ end
 local function makeGCLayer(filename, tmsDefs, tmsLimitsDefs, dateList, epsgCode, targetEpsgCode, baseUriGC, baseUriMeta)
     -- Load and parse the YAML config file
     local configFile = assert(io.open(filename, "r"))
-    local status, config = pcall(yaml.eval, configFile:read("*all"))
+    local status, config = pcall(yaml.eval, normalizeYaml(configFile:read("*all")))
     configFile:close()
     if not status then
         print("ERROR: Failed to parse config " .. filename .. ": " .. config)
@@ -1319,7 +1330,7 @@ local function generateFromEndpointConfig()
     -- Load endpoint config
     assert(arg[1], "Must specifiy an endpoint config file!")
     local endpointConfigFile = assert(io.open(arg[1], "r"), "Can't open endpoint config file: " .. arg[1])
-    local status, endpointConfig = pcall(yaml.eval, endpointConfigFile:read("*all"))
+    local status, endpointConfig = pcall(yaml.eval, normalizeYaml(endpointConfigFile:read("*all")))
     if not status then
         error("Failed to parse endpoint config " .. arg[1] .. ": " .. endpointConfig)
     end

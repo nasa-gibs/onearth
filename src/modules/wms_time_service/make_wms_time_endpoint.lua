@@ -65,11 +65,22 @@ local function map(func, array)
   return new_array
 end
 
+-- YAML treats a line of nothing but spaces or tabs as blank, but lua-yaml throws on one.
+-- The Python configuration tools parse such a config happily, so without this a config with
+-- stray trailing whitespace would fail to load here and nowhere else.
+local function normalizeYaml(text)
+    local lines = {}
+    for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+        lines[#lines + 1] = line:match("^%s*$") and "" or line
+    end
+    return table.concat(lines, "\n")
+end
+
 -- Create configuration
 
 local function create_config(endpointConfigFilename)
     local endpointConfigFile = assert(io.open(endpointConfigFilename, "r"), "Can't open endpoint config file: " .. endpointConfigFilename)
-    local endpointConfig = yaml.eval(endpointConfigFile:read("*all"))
+    local endpointConfig = yaml.eval(normalizeYaml(endpointConfigFile:read("*all")))
     endpointConfigFile:close()
 
     local layerConfigSource = assert(endpointConfig["layer_config_source"], "No 'layer_config_source' specified in endpoint config.")
