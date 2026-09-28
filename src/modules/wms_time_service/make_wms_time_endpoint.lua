@@ -22,6 +22,7 @@ local luaConfigTemplate = [[
 local onearth_wms_time = require "onearth_wms_time"
 local config = {
     layer_config_source="${config_loc}",
+    layer_group_map="${layer_group_map}",
     time_service_uri="${time_service_uri}",
     time_service_keys=${time_service_keys}
 }
@@ -64,11 +65,22 @@ local function map(func, array)
   return new_array
 end
 
+-- YAML treats a line of nothing but spaces or tabs as blank, but lua-yaml throws on one.
+-- The Python configuration tools parse such a config happily, so without this a config with
+-- stray trailing whitespace would fail to load here and nowhere else.
+local function normalizeYaml(text)
+    local lines = {}
+    for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+        lines[#lines + 1] = line:match("^%s*$") and "" or line
+    end
+    return table.concat(lines, "\n")
+end
+
 -- Create configuration
 
 local function create_config(endpointConfigFilename)
     local endpointConfigFile = assert(io.open(endpointConfigFilename, "r"), "Can't open endpoint config file: " .. endpointConfigFilename)
-    local endpointConfig = yaml.eval(endpointConfigFile:read("*all"))
+    local endpointConfig = yaml.eval(normalizeYaml(endpointConfigFile:read("*all")))
     endpointConfigFile:close()
 
     local layerConfigSource = assert(endpointConfig["layer_config_source"], "No 'layer_config_source' specified in endpoint config.")
@@ -108,6 +120,15 @@ local function create_config(endpointConfigFilename)
     local regexp = "wms"
     local luaConfigLocation = internalEndpoint .. "/" .. configPrefix .. ".lua"
 
+    -- Layer group map written by oe2_wms_configure.py alongside the mapfile
+    local layerGroupMapLocation = ""
+    local mapfileLocation = endpointConfig["mapserver"]["mapfile_location"]
+    if mapfileLocation then
+        layerGroupMapLocation = (mapfileLocation:gsub("%.map$", "")) .. "_layer_groups.json"
+    else
+        print("No mapserver/mapfile_location specified. WMS group layer requests won't resolve shapefiles.")
+    end
+
     -- Generate Apache config string
     local apacheConfig = apacheConfigTemplate:gsub("${internal_endpoint}", internalEndpoint)
         :gsub("${external_endpoint}", externalEndpoint)
@@ -116,6 +137,7 @@ local function create_config(endpointConfigFilename)
 
     -- Make and write Lua config
     local luaConfig = luaConfigTemplate:gsub("${config_loc}", layerConfigSource)
+        :gsub("${layer_group_map}", layerGroupMapLocation)
         :gsub("${time_service_uri}", dateServiceUri)
         :gsub("${time_service_keys}", dateServiceKeyString)
     lfs.mkdir(internalEndpoint)
