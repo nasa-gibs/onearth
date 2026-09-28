@@ -3,13 +3,13 @@
 REDIS_HOST=127.0.0.1
 
 setup_date_server() {
-    redis-cli -h $REDIS_HOST -c -n 0 DEL layer:date_test
-    redis-cli -h $REDIS_HOST -c -n 0 SET layer:date_test:default "2015-01-01"
-    redis-cli -h $REDIS_HOST -c -n 0 ZADD layer:date_test:periods 0 "2015-01-01/2017-01-01/P1Y"
+    valkey-cli -h $REDIS_HOST -c -n 0 DEL layer:date_test
+    valkey-cli -h $REDIS_HOST -c -n 0 SET layer:date_test:default "2015-01-01"
+    valkey-cli -h $REDIS_HOST -c -n 0 ZADD layer:date_test:periods 0 "2015-01-01/2017-01-01/P1Y"
 
-    redis-cli -h $REDIS_HOST -c -n 0 DEL layer:date_test_year_dir
-    redis-cli -h $REDIS_HOST -c -n 0 SET layer:date_test_year_dir:default "2015-01-01"
-    redis-cli -h $REDIS_HOST -c -n 0 ZADD layer:date_test_year_dir:periods 0 "2015-01-01/2017-01-01/P1Y"
+    valkey-cli -h $REDIS_HOST -c -n 0 DEL layer:date_test_year_dir
+    valkey-cli -h $REDIS_HOST -c -n 0 SET layer:date_test_year_dir:default "2015-01-01"
+    valkey-cli -h $REDIS_HOST -c -n 0 ZADD layer:date_test_year_dir:periods 0 "2015-01-01/2017-01-01/P1Y"
 }
 
 setup_mod_mrf_static() {
