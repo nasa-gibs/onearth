@@ -246,5 +246,26 @@ ENV ONEARTH_VERSION=2.10.0
 # Generate SSL certs
 RUN /usr/libexec/httpd-ssl-gencerts
 
+# Add non-root user
+RUN groupadd www-data && useradd -g www-data www-data
+
+# Pre-create /build and /onearth, since a non-root user cannot create them
+# under / itself. The CI scripts and tests create their own subdirectories
+# beneath them.
+RUN mkdir -p /build /onearth /run/httpd
+
+RUN chmod 1777 /tmp && chmod 755 -R /etc/pki && \
+    chown -hR www-data:www-data /etc/httpd/ && chown -hR www-data:www-data /run/httpd/ && \
+    chown -hR www-data:www-data /var/www/ && chown -hR www-data:www-data /var/log && \
+    chown -hR www-data:www-data /home/oe2 && chown -hR www-data:www-data /etc/onearth && \
+    chown -hR www-data:www-data /build && chown -hR www-data:www-data /onearth && \
+    chown -hR www-data:www-data /usr/local/etc/mapserver.conf
+
+#setcap to bind to privileged ports as non-root
+RUN setcap 'cap_net_bind_service=+ep' /usr/sbin/httpd && getcap /usr/sbin/httpd
+
+# Change user
+USER www-data
+
 WORKDIR /home/oe2/onearth/ci
 CMD sh start_ci2.sh
