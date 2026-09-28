@@ -1,0 +1,7 @@
+        Class
+            Name   "Test Style"
+            Style
+                Width	1.5
+                Color	255 0 0
+            End
+        End

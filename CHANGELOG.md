@@ -10,6 +10,20 @@ Release notes for versions prior to 2.10.0 are available on the
 
 ## [Unreleased]
 
+### Fixed
+- Static vector layers are now served over WMS from the shapefile named by
+  `data_file_uri`; the mapfile no longer appends the time service's
+  `PREFIX`/`SHAPEFILE` runtime substitutions to a path that already ends in `.shp`
+- Layer configs containing whitespace-only lines are no longer silently dropped
+  from GetCapabilities, which previously made a static vector layer look like it
+  needed a hardcoded date to show up
+- `default_time` in generated mapfiles is no longer left as a literal `{default}`,
+  and no longer carries over from the previously processed layer
+- A layer config with no `static` key now defaults to static, matching the
+  GetCapabilities service, instead of aborting configuration for the whole endpoint
+- `oe2_wmts_configure.py` no longer fails on a `source_mrf` that specifies
+  `data_file_path` without `data_file_uri`
+
 ## [2.10.0] - 2026-08-03
 
 ### Added

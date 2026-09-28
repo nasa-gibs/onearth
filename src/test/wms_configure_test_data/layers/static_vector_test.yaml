@@ -1,0 +1,16 @@
+layer_id: "static_vector_test"
+layer_title: "Static Vector Test"
+layer_name: "static_vector_test tileset"
+projection: "EPSG:4326"
+tilematrixset: "1km"
+mime_type: "application/vnd.mapbox-vector-tile"
+static: true
+abstract: "static_vector_test abstract"
+wms_layer_group: "/Reference"
+shapefile_configs:
+- layer_id: "static_vector_test"
+  layer_style: "{test_data_path}/style.txt"
+  layer_title: "Static Vector Test"
+  source_shapefile:
+    data_file_uri: "{SHAPEFILE_BUCKET}/epsg4326/static_vector_test/static_vector_test.shp"
+    feature_type: "LINE"
