@@ -63,18 +63,18 @@ be easily added.
 -   Apache 2.4
 -   `mod_wsgi`
 -   Python 3
--   Redis
--   Redis-py
+-   Valkey
+-   Valkey-py
 
 ## Installation
 
 1. Make sure `mod_wsgi` is installed and is being loaded by your Apache
    configuration.
 
-2. Install Redis. For CentOS 7, use `yum install redis`. Make sure the database
+2. Install Valkey. For CentOS 7, use `yum install valkey`. Make sure the database
    is running.
 
-3. Install redis-py with pip
+3. Install valkey-py with pip
 
 4. Within the `onearth` repo, navigate to `src/modules/time_service`
 
@@ -104,7 +104,7 @@ layer specified by `[layer_name]`. Should be in either `YYYY-MM-DD` or
 
 For testing, here's a fast way to set up a Redis database for testing.
 
-1. Enter the Redis CLI: `redis-cli`
+1. Enter the Valkey CLI: `valkey-cli`
 2. Add a default date: `SET layer:test_layer:default "2015-06-01"`
 3. Add some periods: `ZADD layer:test_layer:periods 0 "2012-01-01/2013-01-01/P1M" 0 "2005-06-01/2005-12-01/P10D"`
 

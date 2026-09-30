@@ -17,11 +17,11 @@ This script converts :periods keys from unsorted sets to sorted zsets and vice v
 """
 
 import sys
-import redis
+import valkey
 import argparse
 
 def convert_keys(redis_uri, redis_port, dest_type, layer_filter, verbose):
-    r = redis.Redis(host=redis_uri, port=redis_port)
+    r = valkey.Valkey(host=redis_uri, port=redis_port)
     pattern = '*layer:{}:periods'.format(layer_filter if layer_filter else '*')
     keys = list(r.scan_iter(match=pattern))
     converted = 0

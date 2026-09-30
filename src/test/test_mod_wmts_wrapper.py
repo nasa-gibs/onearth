@@ -24,7 +24,7 @@ from oe_test_utils import file_text_replace, restart_apache, test_wmts_error, ma
 from optparse import OptionParser
 import shutil
 from subprocess import Popen, PIPE
-import redis
+import valkey
 import requests
 import time
 import png

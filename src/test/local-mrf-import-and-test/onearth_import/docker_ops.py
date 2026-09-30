@@ -92,7 +92,7 @@ def redis_cli(args: list[str]) -> str:
     quoted = " ".join(shlex.quote(a) for a in args)
     return exec_cmd(
         "onearth-time-service",
-        f"redis-cli -n 0 {quoted}",
+        f"valkey-cli -n 0 {quoted}",
     ).stdout.strip()
 
 

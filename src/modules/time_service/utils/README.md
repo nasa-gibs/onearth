@@ -8,7 +8,7 @@ This script analyzes the list of dates for a given layer (`layer:layer_name:date
 ### Python Dependencies
 
 - `dateutil`
-- `redis-py`
+- `valkey-py`
 
 ### Usage
 
@@ -51,7 +51,7 @@ This tool is used to update a best layer's `:best` and `:dates` keys.
 
 ### Python Dependencies
 
-- `redis-py`
+- `valkey-py`
 
 ### Usage
 ```
@@ -88,7 +88,7 @@ Best available configurations are loaded into the `prefix_tags:layer:layer_name:
 ### Python Dependencies
 
 - `yaml`
-- `redis-py`
+- `valkey-py`
 
 ### Usage
 
@@ -117,7 +117,7 @@ Make sure you have an appropriate bucket policy configured to allow for S3 Inven
 ### Python Dependencies
 
 - `boto3`
-- `redis-py`
+- `valkey-py`
 
 ### Usage
 
@@ -138,7 +138,7 @@ This tool converts the `:periods` key for layers between the unsorted `set` type
 
 ### Python Dependencies
 
-- `redis-py`
+- `valkey-py`
 
 This script accepts the following options:
 

@@ -13,7 +13,7 @@
 # limitations under the License.
 
 import logging
-import redis
+import valkey
 
 def create_redis_client(host, port=6379, debug=False):
     '''Create a Redis client that can connect to a Redis cluster or a standalone Redis instance.
@@ -22,7 +22,7 @@ def create_redis_client(host, port=6379, debug=False):
       port (int): The port number of the Redis server. Default is 6379.
       debug (bool): If True, set logging level to DEBUG, otherwise INFO.
     Returns:
-      redis.Redis or redis.RedisCluster: A Redis client instance.
+      valkey.Valkey or valkey.ValkeyCluster: A Redis client instance.
     '''
     logging.basicConfig(level= logging.DEBUG if debug else logging.INFO,
                     format='%(levelname)s - %(message)s')
@@ -30,8 +30,8 @@ def create_redis_client(host, port=6379, debug=False):
     client = None
 
     try:
-        client = redis.RedisCluster(host, port)
-    except redis.exceptions.RedisClusterException:
+        client = valkey.ValkeyCluster(host, port)
+    except valkey.exceptions.ValkeyClusterException:
         logger.debug('Cluster not enabled, switch to non-clustered connection')
-        client = redis.Redis(host, port)
+        client = valkey.Valkey(host, port)
     return client

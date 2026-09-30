@@ -25,14 +25,14 @@ def calculate_layer_best(redis_cli, layer_key, new_datetime, debug=False):
     """
     Calculate the best layer based on the provided layer_key and new_datetime.
     Args:
-        redis_cli (redis.Redis or redis.RedisCluster): Redis client instance.
+        redis_cli (valkey.Valkey or valkey.ValkeyCluster): Redis client instance.
         layer_key (str): The key for the layer in the format 'layer_prefix:layer_name'.
         new_datetime (str): The new datetime to be added as a best key for this layer.
         debug (bool): If True, set logging level to DEBUG, otherwise INFO.
     Returns:
         None
     Raises:
-        redis.exceptions.RedisError: If there is an error with the Redis operations.
+        valkey.exceptions.ValkeyError: If there is an error with the Redis operations.
     """
     logger.setLevel(logging.DEBUG if debug else logging.INFO)
     logger.info('Creating besting linking for %s', layer_key)
@@ -78,13 +78,13 @@ def recalculate_best(redis_cli, best_key, debug=False):
     """
     Clear out and recalculate the best layer based on the provided best_key.
     Args:
-        redis_cli (redis.Redis or redis.RedisCluster): Redis client instance.
+        redis_cli (valkey.Valkey or valkey.ValkeyCluster): Redis client instance.
         best_key (str): The key for the best layer in the format 'layer_prefix:best_layer_name'.
         debug (bool): If True, set logging level to DEBUG, otherwise INFO.
     Returns:
         None
     Raises:
-        redis.exceptions.RedisError: If there is an error with the Redis operations.
+        valkey.exceptions.ValkeyError: If there is an error with the Redis operations.
     """
 
     logger.setLevel(logging.DEBUG if debug else logging.INFO)
