@@ -14,7 +14,7 @@ requests==2.33.0
 Rtree==1.0.1
 setuptools==83.0.0
 unittest-xml-reporting==3.2.0
-urllib3==2.7.0
+urllib3==2.8.0
 pyaml==21.10.1
 boto3==1.38.43
 rasterio==1.4.4
