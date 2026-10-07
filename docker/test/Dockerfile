@@ -165,7 +165,7 @@ RUN cp /home/oe2/onearth/docker/Makefile.lcl . && \
     make && make install
 
 
-# Install the time service Python module (includes redis-py and hiredis dependencies)
+# Install the time service Python module (includes valkey-py and libvalkey dependencies)
 WORKDIR /home/oe2/onearth/src/modules/time_service
 RUN pip install .
 

@@ -23,7 +23,7 @@ import unittest
 import xmlrunner
 from optparse import OptionParser
 import time
-import redis
+import valkey
 import json
 import requests
 from oe_test_utils import seed_redis_data, seed_redis_best_data
@@ -36,14 +36,14 @@ DEBUG = False
 
 def redis_running():
     try:
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         return r.ping()
-    except redis.exceptions.ConnectionError:
+    except valkey.exceptions.ConnectionError:
         return False
 
 
 def remove_redis_layer(layer, db_keys=None):
-    r = redis.StrictRedis(host='localhost', port=6379, db=0)
+    r = valkey.StrictValkey(host='localhost', port=6379, db=0)
     db_keystring = ''
     if db_keys:
         for key in db_keys:
@@ -1547,7 +1547,7 @@ class TestDateService(unittest.TestCase):
         seed_redis_data(test_layer)
         
         # Add config key to Redis so layer is recognized as valid
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         r.sadd('layer:{0}:config'.format(test_layer[0]), 'P1D')
 
         query_string = 'layer={0}&datetime={1}'.format(test_layer[0], test_layer[3])

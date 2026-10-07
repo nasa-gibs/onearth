@@ -19,7 +19,7 @@ This script scrapes MRF files in S3 for time periods and then populates Redis fo
 import boto3
 from functools import reduce
 from datetime import datetime
-import redis
+import valkey
 import argparse
 from pathlib import Path
 import csv

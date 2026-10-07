@@ -20,7 +20,7 @@ import re
 import sys
 import argparse
 import yaml
-import redis
+import valkey
 import os
 import glob
 from pathlib import Path
