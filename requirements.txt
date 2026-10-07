@@ -9,7 +9,6 @@ Pillow==12.3.0
 pyparsing==3.0.9
 pypng==0.20220715.0
 python-dateutil==2.8.1
-redis==6.2.0
 valkey==6.1.1
 requests==2.33.0
 Rtree==1.0.1
