@@ -397,6 +397,62 @@ class TestPeriods(unittest.TestCase):
         self.assertTrue(layer_default.decode('utf-8') == f'{date2}T00:00:00Z', 
                         f'Returned default date {layer_default.decode("utf-8")} does not match expected default date {date2}T00:00:00')
 
+    def test_copy_dates_default(self):
+        # Both the source layer and the copy_dates destination layer should get an updated :default
+        layer_key = "epsg4326:layer:Test_CopyDates_Default"
+        copy_key = "epsg4326:layer:Test_CopyDates_Default_Dest"
+        self.redis_client.set(layer_key + ":copy_dates", "Test_CopyDates_Default_Dest")
+        self.redis_client.zadd(layer_key + ":dates", {"2024-01-01": 0, "2024-01-02": 0})
+        self.redis_client.zadd(copy_key + ":dates", {"2024-01-01": 0, "2024-01-02": 0})
+
+        calculate_layer_periods(self.redis_client, layer_key, "2024-01-03")
+
+        for key in [layer_key, copy_key]:
+            periods = self.redis_client.zrange(key + ":periods", 0, -1)
+            self.assertEqual(periods, [b'2024-01-01/2024-01-03/P1D'], f'{key} has incorrect periods {periods}')
+            default = self.redis_client.get(key + ":default")
+            self.assertIsNotNone(default, f'{key} has no :default key')
+            self.assertEqual(default.decode('utf-8'), '2024-01-03', f'{key} has incorrect default {default}')
+
+    def test_copy_dates_new_date_missing_from_destination(self):
+        # A new date already in the source layer but missing from the copy_dates destination
+        # should still be added to the destination and trigger a period recalculation
+        layer_key = "epsg4326:layer:Test_CopyDates_Missing"
+        copy_key = "epsg4326:layer:Test_CopyDates_Missing_Dest"
+        self.redis_client.set(layer_key + ":copy_dates", "Test_CopyDates_Missing_Dest")
+        self.redis_client.zadd(layer_key + ":dates", {"2024-01-01": 0, "2024-01-02": 0, "2024-01-03": 0})
+        self.redis_client.zadd(copy_key + ":dates", {"2024-01-01": 0, "2024-01-02": 0})
+
+        calculate_layer_periods(self.redis_client, layer_key, "2024-01-03")
+
+        dest_dates = self.redis_client.zrange(copy_key + ":dates", 0, -1)
+        self.assertEqual(dest_dates, [b'2024-01-01', b'2024-01-02', b'2024-01-03'])
+        for key in [layer_key, copy_key]:
+            periods = self.redis_client.zrange(key + ":periods", 0, -1)
+            self.assertEqual(periods, [b'2024-01-01/2024-01-03/P1D'], f'{key} has incorrect periods {periods}')
+
+    def test_new_date_already_in_expiration(self):
+        # A new date should trigger a period recalculation even if it's already in the :expiration key
+        layer_key = "test_layer_expiration"
+        self.redis_client.zadd(layer_key + ":dates", {"2024-01-01": 0, "2024-01-02": 0})
+        self.redis_client.zadd(layer_key + ":expiration", {"2024-01-03": 0})
+
+        calculate_layer_periods(self.redis_client, layer_key, "2024-01-03", expiration=True)
+
+        periods = self.redis_client.zrange(layer_key + ":periods", 0, -1)
+        self.assertEqual(periods, [b'2024-01-01/2024-01-03/P1D'])
+        self.assertEqual(self.redis_client.get(layer_key + ":default"), b'2024-01-03')
+
+    def test_debug_flag_sets_module_debug(self):
+        # The debug argument should enable debug output for the whole module
+        import periods
+        self.redis_client.zadd("test_layer_debug:dates", {"2024-01-01": 0})
+        try:
+            calculate_layer_periods(self.redis_client, "test_layer_debug", debug=True)
+            self.assertTrue(periods.DEBUG)
+        finally:
+            periods.DEBUG = False
+
     @classmethod
     def tearDownClass(self):
         if not DEBUG:

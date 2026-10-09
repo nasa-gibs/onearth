@@ -195,6 +195,11 @@ Each test script will output a JUnit XML results file. By default, these files a
 18. Test `calculate_layer_periods` while using the `keep_existing_periods` option
 19. Test replacing existing period with same start/end while using the `keep_existing_periods` (zset)
 20. Test replacing existing period with same start/end while using the `keep_existing_periods` (set)
+21. Test `calculate_layer_periods` keeps the latest date as the `:default` key when earlier dates are added afterward
+22. Test `calculate_layer_periods` sets the `:default` key for both a layer and its `copy_dates` destination layer
+23. Test `calculate_layer_periods` adds a new date to a `copy_dates` destination layer when the source layer already has the date
+24. Test `calculate_layer_periods` recalculates periods for a new date that's already in the `:expiration` key
+25. Test `calculate_layer_periods` with the `debug` option enables module-level debug output
 
 ## oe_best_redis.py Tests
 1. Test `calculate_layer_best` with a datetime specified

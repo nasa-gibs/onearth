@@ -267,6 +267,7 @@ def calculate_periods_from_config(dates, config, start_date, end_date, find_smal
 
 def calculate_layer_periods(redis_cli, layer_key, new_datetime=None, expiration=False, start_date=None, end_date=None, keep_existing_periods=False, find_smallest_interval=False, debug=False):
     print(f'Calculating time periods for {layer_key}')
+    global DEBUG
     DEBUG = debug
 
     # Keep track of the layers that we should update
@@ -285,15 +286,16 @@ def calculate_layer_periods(redis_cli, layer_key, new_datetime=None, expiration=
 
     # Add the new date to the list of dates for each key (if applicable)
     if new_datetime:
+        dates_added = 0
         for key in layer_keys:
-            result = redis_cli.zadd(f'{key}:dates', {new_datetime: 0})
+            dates_added += redis_cli.zadd(f'{key}:dates', {new_datetime: 0})
             # Add the date to the expiration key (if applicable)
             if expiration:
-                result = redis_cli.zadd(f'{key}:expiration', {new_datetime: 0})
-            if result == 0:
-                if DEBUG:
-                    print(f'{key}:dates already has {new_datetime}, no changes will be made')
-                return
+                redis_cli.zadd(f'{key}:expiration', {new_datetime: 0})
+        if dates_added == 0:
+            if DEBUG:
+                print(f'{", ".join(f"{key}:dates" for key in layer_keys)} already has {new_datetime}, no changes will be made')
+            return
     
     # Get all dates for the layer
     dates_bytes = redis_cli.zrange(f'{layer_key}:dates', 0, -1)
@@ -403,7 +405,7 @@ def calculate_layer_periods(redis_cli, layer_key, new_datetime=None, expiration=
     if last_config and re.search(r'\d{4}-\d{2}-\d{2}', last_config):
         default_date = last_config
     else:
-        last_date = redis_cli.zrange(f'{key}:dates', -1, -1)
+        last_date = redis_cli.zrange(f'{layer_key}:dates', -1, -1)
         default_date = last_date[0].decode("utf-8") if last_date else None
 
     if default_date:
@@ -412,7 +414,8 @@ def calculate_layer_periods(redis_cli, layer_key, new_datetime=None, expiration=
         else:
             default_date = re.sub(r'T00:00:00Z?', '', default_date)
 
-        redis_cli.set(f'{key}:default', default_date)
+        for key in layer_keys:
+            redis_cli.set(f'{key}:default', default_date)
     else:
         print('Warning: no default date could be determined.')
 
