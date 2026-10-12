@@ -395,8 +395,13 @@ Tests legends in horizontal and vertical formats as PNGs and SVGs using various 
 11. Performing a dry run of syncing IDX files using the `-n` (`--dry-run`) argument
 12. Overwriting IDX files that already exist in the directory using the `-f` (`--force`) argument
 13. Overwriting IDX files whose checksums do not match those of corresponding files in S3 using the `-c` (`--checksum`) argument
-14. Deleting all configs from a directory when syncing with an empty S3 bucket (not in use: commented out)
-15. Deleting all IDX files from a directory when syncing with an empty S3 bucket (not in use: commented out)
+14. Leaving all configs in a directory untouched when syncing with an empty S3 bucket
+15. Leaving all IDX files in a directory untouched when syncing with an empty S3 bucket
+16. Downloading shapefiles from an S3 bucket to an empty directory
+17. Downloading shapefiles from an S3 bucket to a directory that already contains some of the S3 bucket's shapefiles
+18. Downloading shapefiles to a directory from S3 and deleting shapefiles from the directory that aren't found in the S3 bucket
+19. Performing a dry run of syncing shapefiles using the `-n` (`--dry-run`) argument
+20. Overwriting shapefiles that already exist in the directory using the `-f` (`--force`) argument
 
 ## mod_wmts_wrapper Tests
 
