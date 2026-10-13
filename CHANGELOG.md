@@ -29,7 +29,7 @@ Release notes for versions prior to 2.10.0 are available on the
 - Replaced Redis with Valkey packages and Python client libraries
 - The onearth-tools and onearth-test containers now run as the non-root
   `www-data` user, matching the service images
-- Bumped urllib3 to 2.8.0 and updated drifted package pins in the
+- Bumped urllib3 to 2.8.0, cairosvg to 2.9.1, and updated drifted package pins in the
   onearth-tools image
 
 ### Fixed
