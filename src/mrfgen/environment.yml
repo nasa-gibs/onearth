@@ -16,5 +16,5 @@ dependencies:
   # mrfgen dependencies
   - gdal =3.13.2
   - numpy =1.26.4
-  - pillow =12
+  - pillow =13
   - rasterio =1.4
