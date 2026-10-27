@@ -67,11 +67,6 @@ RUN ARCH=$(uname -m) && \
     rpm -i /tmp/gibs-gdal-${GDAL_VERSION}-${GIBS_GDAL_RELEASE}.el${ALMALINUX_VERSION}.${ARCH}.rpm && \
     rm -rf /tmp/*
 
-# Install pip dependencies
-WORKDIR /home/oe2/onearth
-RUN pip install pip==26.2
-RUN pip install -r requirements.txt
-
 # Fix outdated packaging installed in this environment. It does not support the "strip_trailing_zero" argument in
 # canonicalize_version, which was causing GDAL build error
 RUN dnf remove -y python3-packaging || echo "python3-packaging was not found or removal failed, attempting to continue."
