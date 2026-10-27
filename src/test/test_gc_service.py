@@ -23,7 +23,7 @@ import xmlrunner
 from optparse import OptionParser
 import subprocess
 import time
-import redis
+import valkey
 import requests
 from oe_test_utils import restart_apache, make_dir_tree, remove_redis_layer, seed_redis_data, xml_compare
 import shutil
@@ -286,9 +286,9 @@ def strip_ns(dom):
 
 def redis_running():
     try:
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         return r.ping()
-    except redis.exceptions.ConnectionError:
+    except valkey.exceptions.ConnectionError:
         return False
 
 def bulk_replace(source_str, replace_list):
@@ -521,6 +521,50 @@ class TestDateService(unittest.TestCase):
         make_dir_tree(self.layer_config_base_path, ignore_existing=True)
 
         self.test_apache_configs = []
+
+    def test_gc_layer_config_with_whitespace_only_lines(self):
+        # A layer config line holding nothing but spaces or tabs is blank as far as YAML is
+        # concerned, and the Python configuration tools read such a config without complaint.
+        # The Lua YAML parser used to throw on one, which silently dropped the layer from the
+        # GetCapabilities document.
+
+        apache_config = self.set_up_gc_service(
+            'test_gc_layer_config_with_whitespace_only_lines', 'EPSG:4326')
+
+        # Create and write layer config, then sprinkle whitespace-only lines through it
+        layer = TEST_LAYERS['test_1']
+        layer_config_path = self.write_config_for_test_layer(layer)
+        with open(layer_config_path, 'r') as f:
+            layer_config = f.read()
+        layer_config = layer_config.replace('\nmime_type:', '\n   \nmime_type:')
+        layer_config = layer_config.rstrip('\n') + '\n  \n'
+        with open(layer_config_path, 'w') as f:
+            f.write(layer_config)
+
+        # Download GC file
+        url = apache_config['endpoint'] + '?request=wmtsgetcapabilities'
+        r = requests.get(url)
+
+        if not DEBUG:
+            os.remove(layer_config_path)
+
+        self.assertEqual(
+            r.status_code, 200,
+            'Error downloading GetCapabilities file from url: {}.'.format(url))
+
+        try:
+            gc_dom = etree.fromstring(r.text)
+        except etree.XMLSyntaxError as e:
+            self.fail('Response for url: {} is not valid xml. Error: {}'.format(url, e))
+
+        identifiers = [
+            elem.findtext('{http://www.opengis.net/ows/1.1}Identifier')
+            for elem in gc_dom.find('{*}Contents').findall('{*}Layer')
+        ]
+        self.assertIn(
+            layer['layer_id'], identifiers,
+            'Layer {} was dropped from the GetCapabilities document because its config '
+            'contains whitespace-only lines. Url: {}'.format(layer['layer_id'], url))
 
     def test_gc_layer_info(self):
         # Check that <Layer> block for a static layer is being generated
@@ -3792,7 +3836,7 @@ class TestDateService(unittest.TestCase):
         layer_config_path = self.write_config_for_test_layer(layer)
 
         # Add config key to Redis so layer is recognized as valid
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         r.sadd('layer:{0}:config'.format(layer['layer_id']), 'P1D')
 
         redis_info = None
@@ -3809,7 +3853,7 @@ class TestDateService(unittest.TestCase):
         if not START_SERVER:
             os.remove(layer_config_path)
             # Clean up Redis config key
-            redis_client = redis.StrictRedis(host='localhost', port=6379, db=0)
+            redis_client = valkey.StrictValkey(host='localhost', port=6379, db=0)
             redis_client.delete('layer:{0}:config'.format(layer['layer_id']))
             if redis_info:
                 remove_redis_layer(redis_info)

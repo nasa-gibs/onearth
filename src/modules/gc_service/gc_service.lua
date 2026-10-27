@@ -61,6 +61,17 @@ local function join(arr, sep)
     return outStr
 end
 
+-- YAML treats a line of nothing but spaces or tabs as blank, but lua-yaml throws on one.
+-- The Python configuration tools parse such a config happily, so without this a config with
+-- stray trailing whitespace would fail to load here and nowhere else.
+local function normalizeYaml(text)
+    local lines = {}
+    for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+        lines[#lines + 1] = line:match("^%s*$") and "" or line
+    end
+    return table.concat(lines, "\n")
+end
+
 -- The optional tag is so that we return an empty string if the user specified 
 -- the query parameter but didnt give it a value. This is allowed if the query parameter is optional
 local function get_query_param(param, query_string, optional)
@@ -376,7 +387,7 @@ end
 local function makeTiledGroupFromConfig(filename, tmsDefs, epsgCode, targetEpsgCode)
     -- Load and parse the YAML config file
     local configFile = assert(io.open(filename, "r"))
-    local status, config = pcall(yaml.eval, configFile:read("*all"))
+    local status, config = pcall(yaml.eval, normalizeYaml(configFile:read("*all")))
     if not status then
         print("ERROR: Failed to parse config " .. filename .. ": " .. config)
         return nil
@@ -591,7 +602,7 @@ end
 local function makeTWMSGCLayer(filename, tmsDefs, tmsLimitsDefs, dateList, epsgCode, targetEpsgCode)
     -- Load and parse the YAML config file
     local configFile = assert(io.open(filename, "r"))
-    local status, config = pcall(yaml.eval, configFile:read("*all"))
+    local status, config = pcall(yaml.eval, normalizeYaml(configFile:read("*all")))
     if not status then
         print("ERROR: Failed to parse config " .. filename .. ": " .. config)
         return nil
@@ -660,7 +671,7 @@ end
 local function makeGCLayer(filename, tmsDefs, tmsLimitsDefs, dateList, epsgCode, targetEpsgCode, baseUriGC, baseUriMeta)
     -- Load and parse the YAML config file
     local configFile = assert(io.open(filename, "r"))
-    local status, config = pcall(yaml.eval, configFile:read("*all"))
+    local status, config = pcall(yaml.eval, normalizeYaml(configFile:read("*all")))
     configFile:close()
     if not status then
         print("ERROR: Failed to parse config " .. filename .. ": " .. config)
@@ -767,25 +778,48 @@ local function makeGCLayer(filename, tmsDefs, tmsLimitsDefs, dateList, epsgCode,
         end
     end
 
-    -- Build the Style element
-    local styleNode = xml.new("Style", {isDefault="true"})
-    if config.style then
-        styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text(config.style.title))
-        styleNode:add_child(xml.new("ows:Identifier"):text(config.style.identifier))
-        for _, urls in pairs(config.style.urls) do
-            local legendNode = xml.new("LegendURL")
-            for key, value in pairs(urls) do
-                legendNode:set_attrib(key, string.gsub(value, "{base_uri_meta}", baseUriMeta or ""))
-            end
-            styleNode:add_child(legendNode)
-        end
-        layerElem:add_child(styleNode)
-    else
-        styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text("default"))
-        styleNode:add_child(xml.new("ows:Identifier"):text("default"))
-        layerElem:add_child(styleNode)
-    end
-
+     -- Build the Style element
+     local styleNode = xml.new("Style", {isDefault="true"})
+     if config.style then
+         styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text(config.style.title))
+         styleNode:add_child(xml.new("ows:Identifier"):text(config.style.identifier))
+         for _, urls in pairs(config.style.urls) do
+             local legendNode = xml.new("LegendURL")
+             local pngLegendNode = xml.new("LegendURL")
+             local isSvg = false
+             
+             for key, value in pairs(urls) do
+                 local replaced_val = string.gsub(value, "{base_uri_meta}", baseUriMeta or "")
+                 
+                 -- Standardize href to xlink:href for WMTS GetCapabilities
+                 local attr_key = (key == "href") and "xlink:href" or key
+                 
+                 legendNode:set_attrib(attr_key, replaced_val)
+                 
+                 -- Construct the PNG duplicate by swapping SVG-specific attributes
+                 local png_val = replaced_val
+                 if attr_key == "format" and string.find(replaced_val, "svg") then
+                     png_val = "image/png"
+                     isSvg = true
+                 elseif attr_key == "xlink:href" and replaced_val:match("%.svg$") then
+                     png_val = replaced_val:gsub("%.svg$", ".png")
+                     isSvg = true
+                 end
+                 pngLegendNode:set_attrib(attr_key, png_val)
+             end
+             
+             styleNode:add_child(legendNode)
+             -- Only inject the PNG version if we actually processed an SVG legend
+             if isSvg then
+                 styleNode:add_child(pngLegendNode)
+             end
+         end
+         layerElem:add_child(styleNode)
+     else
+         styleNode:add_child(xml.new("ows:Title",{["xml:lang"]="en"}):text("default"))
+         styleNode:add_child(xml.new("ows:Identifier"):text("default"))
+         layerElem:add_child(styleNode)
+     end
 
     -- Build the <Dimension> element for time (if necessary)
     -- Note that we omit this if for some reason we don't have dates from the date service.
@@ -1296,7 +1330,7 @@ local function generateFromEndpointConfig()
     -- Load endpoint config
     assert(arg[1], "Must specifiy an endpoint config file!")
     local endpointConfigFile = assert(io.open(arg[1], "r"), "Can't open endpoint config file: " .. arg[1])
-    local status, endpointConfig = pcall(yaml.eval, endpointConfigFile:read("*all"))
+    local status, endpointConfig = pcall(yaml.eval, normalizeYaml(endpointConfigFile:read("*all")))
     if not status then
         error("Failed to parse endpoint config " .. arg[1] .. ": " .. endpointConfig)
     end

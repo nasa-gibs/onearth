@@ -1,5 +1,5 @@
 # This Dockerfile must be run from source root
-FROM nasagibs/onearth-deps:2.10.0
+FROM nasagibs/onearth-deps:2.11.0
 
 ARG ALMALINUX_VERSION=10
 ARG GDAL_VERSION=3.13.2
@@ -34,9 +34,10 @@ RUN dnf install -y \
 
 # FastCGI
 RUN cd /tmp && \
-    wget https://dl.fedoraproject.org/pub/epel/10/Everything/x86_64/Packages/f/fcgi-2.4.7-1.el10_2.x86_64.rpm && \
-    wget https://dl.fedoraproject.org/pub/epel/10/Everything/x86_64/Packages/f/fcgi-devel-2.4.7-1.el10_2.x86_64.rpm && \
-    dnf install -y ./fcgi-2.4.7-1.el10_2.x86_64.rpm ./fcgi-devel-2.4.7-1.el10_2.x86_64.rpm && \
+    ARCH=$(uname -m) && \
+    wget https://dl.fedoraproject.org/pub/epel/10/Everything/${ARCH}/Packages/f/fcgi-2.4.7-1.el10_2.${ARCH}.rpm && \
+    wget https://dl.fedoraproject.org/pub/epel/10/Everything/${ARCH}/Packages/f/fcgi-devel-2.4.7-1.el10_2.${ARCH}.rpm && \
+    dnf install -y ./fcgi-2.4.7-1.el10_2.${ARCH}.rpm ./fcgi-devel-2.4.7-1.el10_2.${ARCH}.rpm && \
     dnf clean all
 
 # Some environments don't like git:// links, so we need to workaround that with certain lua dependencies
@@ -62,6 +63,14 @@ WORKDIR /tmp/mod_fcgid-2.3.9
 RUN APXS=/usr/bin/apxs ./configure.apxs
 RUN make && make install
 
+# Install GDAL (before the pip requirements: Fiona has no aarch64 wheel and builds against it)
+ENV LD_LIBRARY_PATH=:/usr/local/lib
+WORKDIR /tmp
+RUN ARCH=$(uname -m) && \
+    wget -P /tmp/ https://github.com/nasa-gibs/gibs-gdal/releases/download/v${GDAL_VERSION}-${GIBS_GDAL_RELEASE}/gibs-gdal-${GDAL_VERSION}-${GIBS_GDAL_RELEASE}.el${ALMALINUX_VERSION}.${ARCH}.rpm && \
+    rpm -i /tmp/gibs-gdal-${GDAL_VERSION}-${GIBS_GDAL_RELEASE}.el${ALMALINUX_VERSION}.${ARCH}.rpm && \
+    rm -rf /tmp/*
+
 # Copy OnEarth to home directory
 RUN mkdir -p /home/oe2/onearth
 WORKDIR /home/oe2/onearth
@@ -84,14 +93,6 @@ RUN cd /tmp/spatialindex-src-1.8.5 && \
     make && make install && \
     ldconfig && \
     cd ..
-
-# Install GDAL
-ENV LD_LIBRARY_PATH=:/usr/local/lib
-WORKDIR /tmp
-RUN ARCH=$(uname -m) && \
-    wget -P /tmp/ https://github.com/nasa-gibs/gibs-gdal/releases/download/v${GDAL_VERSION}-${GIBS_GDAL_RELEASE}/gibs-gdal-${GDAL_VERSION}-${GIBS_GDAL_RELEASE}.el${ALMALINUX_VERSION}.${ARCH}.rpm && \
-    rpm -i /tmp/gibs-gdal-${GDAL_VERSION}-${GIBS_GDAL_RELEASE}.el${ALMALINUX_VERSION}.${ARCH}.rpm && \
-    rm -rf /tmp/*
 
 # Fix outdated packaging installed in this environment. It does not support the "strip_trailing_zero" argument in
 # canonicalize_version, which was causing GDAL build error
@@ -119,6 +120,9 @@ WORKDIR /tmp
 RUN wget http://download.osgeo.org/mapserver/mapserver-8.6.5.tar.gz && \
     tar xf mapserver-8.6.5.tar.gz
 WORKDIR /tmp/mapserver-8.6.5
+# Fixes segfault at fcgid process recycle: environ is left pointing at freed FastCGI params
+COPY docker/wms_service/mapserver_fcgi_environ.patch /tmp/
+RUN patch -p1 < /tmp/mapserver_fcgi_environ.patch
 RUN mkdir build
 WORKDIR /tmp/mapserver-8.6.5/build
 RUN cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DWITH_POSTGIS=0 -DWITH_GIF=0 -DWITH_KML=1 -DWITH_PROTOBUFC=0 ../
@@ -164,7 +168,7 @@ RUN cp /home/oe2/onearth/docker/Makefile.lcl . && \
     make && make install
 
 
-# Install the time service Python module (includes redis-py and hiredis dependencies)
+# Install the time service Python module (includes valkey-py and libvalkey dependencies)
 WORKDIR /home/oe2/onearth/src/modules/time_service
 RUN pip install .
 
@@ -198,7 +202,7 @@ RUN install -m 755 src/empty_tile/oe_generate_empty_tile.py -D /usr/bin/oe_gener
     install -m 755 src/mrfgen/RgbPngToPalPng.py -D /usr/bin/RgbPngToPalPng.py && \
     install -m 755 src/mrfgen/RgbToPalLib.pyx -D /usr/bin/RgbToPalLib.pyx && \
     install -m 755 src/mrfgen/setup.py -D /usr/bin/setup.py && \
-    install -m 755 src/mrfgen/RgbToPalLib.cpython-312-x86_64-linux-gnu.so -D /usr/bin/RgbToPalLib.cpython-312-x86_64-linux-gnu.so && \
+    install -m 755 -t /usr/bin src/mrfgen/RgbToPalLib.cpython-*.so && \
     install -m 755 src/mrfgen/colormap2vrt.py -D /usr/bin/colormap2vrt.py && \
     install -m 755 src/mrfgen/overtiffpacker.py -D /usr/bin/overtiffpacker.py && \
     install -m 755 src/mrfgen/RGBApng2Palpng -D /usr/bin/RGBApng2Palpng && \
@@ -241,10 +245,31 @@ RUN perl -pi -e "s/LogLevel warn/LogLevel debug/g" /etc/httpd/conf/httpd.conf &&
 RUN cp /home/oe2/onearth/docker/00-mpm.conf /etc/httpd/conf.modules.d/ && \
     cp /home/oe2/onearth/docker/10-worker.conf /etc/httpd/conf.modules.d/
 
-ENV ONEARTH_VERSION=2.10.0
+ENV ONEARTH_VERSION=2.11.0
 
 # Generate SSL certs
 RUN /usr/libexec/httpd-ssl-gencerts
+
+# Add non-root user
+RUN groupadd www-data && useradd -g www-data www-data
+
+# Pre-create /build and /onearth, since a non-root user cannot create them
+# under / itself. The CI scripts and tests create their own subdirectories
+# beneath them.
+RUN mkdir -p /build /onearth /run/httpd
+
+RUN chmod 1777 /tmp && chmod 755 -R /etc/pki && \
+    chown -hR www-data:www-data /etc/httpd/ && chown -hR www-data:www-data /run/httpd/ && \
+    chown -hR www-data:www-data /var/www/ && chown -hR www-data:www-data /var/log && \
+    chown -hR www-data:www-data /home/oe2 && chown -hR www-data:www-data /etc/onearth && \
+    chown -hR www-data:www-data /build && chown -hR www-data:www-data /onearth && \
+    chown -hR www-data:www-data /usr/local/etc/mapserver.conf
+
+#setcap to bind to privileged ports as non-root
+RUN setcap 'cap_net_bind_service=+ep' /usr/sbin/httpd && getcap /usr/sbin/httpd
+
+# Change user
+USER www-data
 
 WORKDIR /home/oe2/onearth/ci
 CMD sh start_ci2.sh

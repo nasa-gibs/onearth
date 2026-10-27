@@ -64,7 +64,7 @@ except ImportError:
     ET.register_namespace("","http://www.w3.org/2000/svg")
 
 toolName = "oe_generate_legend.py"
-versionNumber = os.environ.get('ONEARTH_VERSION')
+versionNumber = os.environ.get('ONEARTH_VERSION', 'unknown')
 
 class ColorMaps:
     """Collection of ColorMaps"""
@@ -155,7 +155,7 @@ class Legend:
         return xml
 
     def __str__(self):
-        return self.__repr__().encode(sys.stdout.encoding)    
+        return self.__repr__().encode(sys.stdout.encoding)   
     
     
 class LegendEntry:
@@ -226,7 +226,7 @@ def parse_colormaps(colormap_location, verbose):
 def parse_colormap(colormap_xml, verbose):
     
     dom = xml.dom.minidom.parseString(ET.tostring(colormap_xml))
-           
+            
     colormap_element = dom.getElementsByTagName("ColorMap")[0]
     try:
         title = colormap_element.attributes['title'].value
@@ -452,7 +452,7 @@ def generate_legend(colormaps, output, output_format, orientation, label_color, 
                     else:
                         legendlabels.append(legend_entry.label)
                         labels.append(legend_entry.label)
-                       
+                        
                 else:
                     has_values = True
                     legend_entries.append(legend_entry)
@@ -742,7 +742,7 @@ def generate_legend(colormaps, output, output_format, orientation, label_color, 
                             yticklabels[0] = colormap.legend.min_label
                         if colormap.legend.max_label != None:
                             yticklabels[-1] = colormap.legend.max_label
-                                                                    
+                                                                                        
                         # use int labels if all values are integers
 #                         yticklabels = [int(float(label)) for label in yticklabels if float(label).is_integer()]
                         cb.ax.set_yticklabels(yticklabels)
@@ -824,7 +824,7 @@ def generate_legend(colormaps, output, output_format, orientation, label_color, 
                 
             # Save the figure
             f = BytesIO()
-            plt.savefig(f, transparent=True, format="svg")     
+            fig.savefig(f, transparent=True, format="svg")     
                 
             # Create XML tree from the SVG file
             tree, xmlid = ET.XMLID(f.getvalue())
@@ -1007,6 +1007,7 @@ def generate_legend(colormaps, output, output_format, orientation, label_color, 
         svg_file.write(svg_str)
         svg_file.close()
     
+    pyplot.close(fig)
     print(output + " generated successfully")
     
 
@@ -1025,7 +1026,7 @@ parser.add_option('-c', '--colormap',
                   action='store', type='string', dest='colormap',
                   help='Full path or URL of colormap filename.')
 parser.add_option('-f', '--format',
-                  action='store', type='string', dest='format', default = 'svg',
+                  action='store', type='string', dest='format', default='svg',
                   help='Format of output file. Supported formats: eps, pdf, pgf, png, ps, raw, rgba, svg (default), svgz.')
 parser.add_option('-l', '--label_color',
                   action='store', type='string', dest='label_color', default = 'black',
@@ -1037,7 +1038,7 @@ parser.add_option('-o', '--output',
                   action='store', type='string', dest='output',
                   help='The full path of the output file')
 parser.add_option('-r', '--orientation',
-                  action='store', type='string', dest='orientation', default = 'vertical',
+                  action='store', type='string', dest='orientation', default='vertical',
                   help='Orientation of the legend: horizontal or vertical (default)')
 parser.add_option("-v", "--verbose", action="store_true", dest="verbose", 
                   default=False, help="Print out detailed log messages")
@@ -1111,7 +1112,7 @@ for colormap_xml in colormap_elements:
 
 # generate legend
 try:
-    generate_legend(colormaps, output_location, options.format, options.orientation, label_color, options.colorbar_only, stroke_color)
+    generate_legend(colormaps, output_location, options.format, options.orientation, label_color, options.colorbar_only, stroke_color)            
 except IOError as e:
     print(str(e))
     exit()

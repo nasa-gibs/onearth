@@ -24,7 +24,7 @@ import xmlrunner
 from optparse import OptionParser
 from subprocess import Popen, PIPE
 import time
-import redis
+import valkey
 import requests
 import shutil
 from oe_test_utils import restart_apache, make_dir_tree, mrfgen_run_command as run_command, seed_redis_data as seed_redis_data_oe_utils
@@ -57,14 +57,14 @@ WSGIScriptAlias /oe2-time-service-proxy-onearth-time-service {config_path}/wsgi_
 
 def redis_running():
     try:
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         return r.ping()
-    except redis.exceptions.ConnectionError:
+    except valkey.exceptions.ConnectionError:
         return False
 
 
 def seed_redis_data(layers, db_keys=None, optional_args=''):
-    r = redis.StrictRedis(host='localhost', port=6379, db=0)
+    r = valkey.StrictValkey(host='localhost', port=6379, db=0)
     db_keystring = ''
     if db_keys:
         for key in db_keys:
@@ -84,7 +84,7 @@ def seed_redis_data(layers, db_keys=None, optional_args=''):
 
 
 def remove_redis_layer(layer, db_keys=None):
-    r = redis.StrictRedis(host='localhost', port=6379, db=0)
+    r = valkey.StrictValkey(host='localhost', port=6379, db=0)
     db_keystring = ''
     if db_keys:
         for key in db_keys:
@@ -95,7 +95,7 @@ def remove_redis_layer(layer, db_keys=None):
 
 
 def add_redis_config(layers, db_keys, config):
-    r = redis.StrictRedis(host='localhost', port=6379, db=0)
+    r = valkey.StrictValkey(host='localhost', port=6379, db=0)
     db_keystring = ''
     if db_keys:
         for key in db_keys:
@@ -232,7 +232,7 @@ class TestTimeUtils(unittest.TestCase):
                         '2017-01-01/2017-01-04/P1D')]
         db_keys = ['epsg4326']
 
-        redis_server = redis.StrictRedis(host='localhost', port=6379, db=0)
+        redis_server = valkey.StrictValkey(host='localhost', port=6379, db=0)
         # make sure there are no leftover dates for this layer from other tests
         for layer in test_layers:
             redis_server.delete('epsg4326:layer:{0}:dates'.format(layer[0]))
@@ -326,7 +326,7 @@ class TestTimeUtils(unittest.TestCase):
         cmd = "python3 /home/oe2/onearth/src/modules/time_service/utils/oe_periods_configure.py -e /home/oe2/onearth/docker/sample_configs/endpoint/epsg4326_best.yaml"
         run_command(cmd, True)
 
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         configs = r.smembers('epsg4326:layer:MODIS_Aqua_CorrectedReflectance_Bands721:config')
         self.assertEqual(configs.pop(), b'DETECT/DETECT/P1D')
 
@@ -343,7 +343,7 @@ class TestTimeUtils(unittest.TestCase):
         cmd = "python3 /home/oe2/onearth/src/modules/time_service/utils/oe_periods_configure.py -e /home/oe2/onearth/docker/sample_configs/endpoint/epsg4326_best.yaml -l '*Bands721'"
         run_command(cmd, True)
 
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         configs = r.smembers('epsg4326:layer:MODIS_Aqua_CorrectedReflectance_Bands721:config')
         self.assertEqual(configs.pop(), b'DETECT/DETECT/P1D')
 
@@ -360,7 +360,7 @@ class TestTimeUtils(unittest.TestCase):
         cmd = "python3 /home/oe2/onearth/src/modules/time_service/utils/oe_periods_configure.py -e /home/oe2/onearth/docker/sample_configs/endpoint/epsg4326_best.yaml"
         run_command(cmd, True)
 
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         configs = r.zrange('epsg4326:layer:MODIS_Aqua_CorrectedReflectance_Bands721:best_config', 0, -1, withscores=True)
         self.assertEqual(configs.pop(), (b'MODIS_Aqua_CorrectedReflectance_Bands721_v6_STD', 4.0))
         self.assertEqual(configs.pop(), (b'MODIS_Aqua_CorrectedReflectance_Bands721_v6_NRT', 3.0))
@@ -380,7 +380,7 @@ class TestTimeUtils(unittest.TestCase):
         cmd = "python3 /home/oe2/onearth/src/modules/time_service/utils/oe_periods_configure.py -e /home/oe2/onearth/docker/sample_configs/endpoint/epsg4326_std.yaml"
         run_command(cmd, True)
 
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         best_layer = r.get('epsg4326:layer:MODIS_Aqua_CorrectedReflectance_Bands721_v6_STD:best_layer')
         self.assertEqual(best_layer, b'MODIS_Aqua_CorrectedReflectance_Bands721')
 
@@ -1669,7 +1669,7 @@ class TestTimeUtils(unittest.TestCase):
    
     def test_copy_dates(self):
         # Test copy_dates
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         r.set('epsg4326:layer:Test_CopyDates:copy_dates', 'Copy_Destination_1')
 
         test_layers = [('Test_CopyDates', '2018-12-01',
@@ -1698,7 +1698,7 @@ class TestTimeUtils(unittest.TestCase):
 
     def test_keep_existing_periods_unsorted_set(self):
         # Test adding to an existing periods key that uses an unsorted set
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         # "Existing" periods for each layer
         existing_test_layers = [('Test_Keep_Existing_Periods_Unsorted_Set', '2018-01-01',
                         ['2017-01-01/2018-01-01/P1D']),
@@ -1739,7 +1739,7 @@ class TestTimeUtils(unittest.TestCase):
 
     def test_update_existing_periods(self):
         # Test adding to an existing periods key that uses an unsorted set
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         # "Existing" periods for each layer
         existing_test_layers = [('Test_Update_Existing_Periods', '2019-01-01',
                         ['2018-01-01/2018-01-01/P1D', '2019-01-01/2019-01-01/P1D'])]
@@ -1777,7 +1777,7 @@ class TestTimeUtils(unittest.TestCase):
 
     def test_add_new_date(self):
         # Test ingesting a new date using periods.py
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         # "Existing" periods for each layer
         test_layers = [('Test_Add_New_Date', '2018-01-01',
                         ['2018-01-01/2018-01-02/P1D'])]
@@ -1840,7 +1840,7 @@ class TestTimeUtils(unittest.TestCase):
 
     def test_oe_periods_key_converter_zset(self):
         # Test oe_periods_key_converter.py converting to sorted set
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         test_layers = [
             ('test1_key_convert_zset', '2021-01-01', ['2020-01-01/2021-01-01/P1D']),
             ('test2_key_convert_zset', '2099-12-01', ['{0}-01-01/{0}-12-01/P1D'.format(year) for year in range(2000,3000)]),
@@ -1876,7 +1876,7 @@ class TestTimeUtils(unittest.TestCase):
 
     def test_oe_periods_key_converter_set(self):
         # Test oe_periods_key_converter.py converting to unsorted set
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         test_layers = [
             ('test1_key_convert_set', '2021-01-01', ['2020-01-01/2021-01-01/P1D']),
             ('test2_key_convert_set', '2099-12-01', ['{0}-01-01/{0}-12-01/P1D'.format(year) for year in range(2000,3000)]),
@@ -1912,7 +1912,7 @@ class TestTimeUtils(unittest.TestCase):
 
     def test_oe_periods_key_converter_filter(self):
         # Test oe_periods_key_converter.py converting to unsorted set
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         test_layers = [
             ('test1_key_convert_filter', '2021-01-01', ['2020-01-01/2021-01-01/P1D']),
             ('test2_key_convert_filter', '2099-12-01', ['{0}-01-01/{0}-12-01/P1D'.format(year) for year in range(2000,3000)]),

@@ -338,7 +338,7 @@ static const char *remove_date_from_uri(apr_pool_t *p, apr_array_header_t *token
     return out_uri;
 }
 
-static const char *get_actual_layername_from_filename(apr_pool_t *p,  const char *filename) {
+static const char *get_actual_layername_from_filename(apr_pool_t *p, const char *filename) {
 
     int i, len = strlen(filename);
     char *actual_layer_name = (char *)apr_pcalloc(p, MAX_STRING_LEN);
@@ -349,7 +349,16 @@ static const char *get_actual_layername_from_filename(apr_pool_t *p,  const char
         }
     }
 
+    // Only strip the trailing segment if it is a date appended by the time service (YYYYDDDhhmmss)
+    int is_date = 0;
     if (i != -1) {
+        const char *suffix = filename + i + 1;
+        is_date = (strlen(suffix) == 13);
+        for (int j = 0; is_date && j < 13; j++) {
+            if (suffix[j] < '0' || suffix[j] > '9') is_date = 0;
+        }
+    }
+    if (is_date) {
         strncpy(actual_layer_name, filename, i);    // Exclude date in actual layername
     } else {
         strncpy(actual_layer_name, filename, len);  // No date in filename, so just use full filename

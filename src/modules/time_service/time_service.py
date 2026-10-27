@@ -17,7 +17,7 @@ import time
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional, Tuple, Union
 from urllib.parse import parse_qs, unquote
-import redis
+import valkey
 
 
 class OnearthTimeService:
@@ -386,9 +386,9 @@ class OnearthTimeService:
         cluster_mode = options.get("cluster_mode", False)
 
         if cluster_mode:
-            # Use RedisCluster for cluster mode
-            from redis.cluster import RedisCluster
-            client = RedisCluster(
+            # Use ValkeyCluster for cluster mode
+            from valkey.cluster import ValkeyCluster
+            client = ValkeyCluster(
                 host=options["host"],
                 port=options.get("port", 6379),
                 decode_responses=True,  # Automatically decode bytes to strings
@@ -399,7 +399,7 @@ class OnearthTimeService:
             print(f"INFO: Redis Cluster mode enabled for host {options['host']}")
         else:
             # Use standard Redis client for single instance
-            client = redis.Redis(
+            client = valkey.Valkey(
                 host=options["host"],
                 port=options.get("port", 6379),
                 decode_responses=True,  # Automatically decode bytes to strings
@@ -463,7 +463,7 @@ class OnearthTimeService:
                     
             except Exception as e:
                 print(f"ERROR querying Redis: {e}")
-                return self.send_response(503, json.dumps({"err_msg": "Time database error"}))
+                return {"err_msg": "Time database error", "status": 503}
             finally:
                 duration = int(time.time() * 1000 * 1000 - start_db_request)
                 print(f"step=time_database_request duration={duration} uuid={uuid}")
@@ -491,7 +491,7 @@ class OnearthTimeService:
                         cursor = 0
                         while True:
                             # Use scan_iter on the node's connection for efficiency
-                            cursor, keys = node.redis_connection.scan(
+                            cursor, keys = node.valkey_connection.scan(
                                 cursor,
                                 match=f"{prefix_string}layer:*",
                                 count=1000  # Batch size for efficiency
@@ -504,15 +504,12 @@ class OnearthTimeService:
                                 break
             except Exception as e:
                 print(f"ERROR scanning Redis cluster: {e}")
-                # Fall back to regular scan if cluster scan fails
-                print("INFO: Falling back to regular SCAN (may miss keys in multi-node cluster)")
-                cursor = 0
-                while True:
-                    cursor, keys = client.scan(cursor, match=f"{prefix_string}layer:*")
-                    self._process_layer_keys(client, keys, prefix_string, periods_start,
-                                            periods_end, layers)
-                    if cursor == 0:
-                        break
+                # Fall back to valkey-py's cluster-aware scan_iter across all primaries if the per-node scan fails
+                print("INFO: Falling back to cluster-wide SCAN")
+                keys = list(client.scan_iter(match=f"{prefix_string}layer:*", count=1000,
+                                             target_nodes=client.PRIMARIES))
+                self._process_layer_keys(client, keys, prefix_string, periods_start,
+                                        periods_end, layers)
         else:
             # Single instance mode: use regular scan
             print("INFO: Scanning single Redis instance for layers")
@@ -649,6 +646,8 @@ class OnearthTimeService:
                 print(f"step=timesnap_request duration={duration} uuid={uuid}")
                 
                 layer_datetime_info = layer_handler(uuid, None, lookup_keys, None, periods_start, periods_end)
+                if layer_datetime_info.get("err_msg"):
+                    return self.send_response(layer_datetime_info.get("status", 500), json.dumps(layer_datetime_info))
                 if limit or skip > 0:
                     layer_datetime_info = self.apply_skip_limit(layer_datetime_info, skip, limit)
                 return self.send_response(200, json.dumps(layer_datetime_info))

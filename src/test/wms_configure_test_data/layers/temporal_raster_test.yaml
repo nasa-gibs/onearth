@@ -1,0 +1,9 @@
+layer_id: "temporal_raster_test"
+layer_title: "Temporal Raster Test"
+layer_name: "temporal_raster_test tileset"
+projection: "EPSG:4326"
+tilematrixset: "1km"
+mime_type: "image/png"
+static: false
+abstract: "temporal_raster_test abstract"
+wms_layer_group: "/Reference"

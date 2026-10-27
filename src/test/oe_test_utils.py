@@ -55,7 +55,7 @@ import threading
 import http
 # cElementTree deprecated in python 3.3
 from xml.etree import cElementTree as ElementTree
-import redis
+import valkey
 
 
 class DebugHandler:
@@ -1093,14 +1093,14 @@ def bulk_replace(source_str, replace_list):
 
 def redis_running():
     try:
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         return r.ping()
-    except redis.exceptions.ConnectionError:
+    except valkey.exceptions.ConnectionError:
         return False
 
 
 def seed_redis_data(layers, db_keys=None, zset=True):
-    r = redis.StrictRedis(host='localhost', port=6379, db=0)
+    r = valkey.StrictValkey(host='localhost', port=6379, db=0)
     db_keystring = ''
     if db_keys:
         for key in db_keys:
@@ -1118,7 +1118,7 @@ def seed_redis_data(layers, db_keys=None, zset=True):
 
 
 def seed_redis_best_data(layers, filename, db_keys=None):
-    r = redis.StrictRedis(host='localhost', port=6379, db=0)
+    r = valkey.StrictValkey(host='localhost', port=6379, db=0)
     db_keystring = ''
     if db_keys:
         for key in db_keys:
@@ -1130,7 +1130,7 @@ def seed_redis_best_data(layers, filename, db_keys=None):
 
 def remove_redis_layer(layers, db_keys=None):
     for layer in layers:
-        r = redis.StrictRedis(host='localhost', port=6379, db=0)
+        r = valkey.StrictValkey(host='localhost', port=6379, db=0)
         db_keystring = ''
         if db_keys:
             for key in db_keys:

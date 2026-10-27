@@ -442,7 +442,9 @@ def make_layer_config(endpoint_config, layer):
     # Make sure we have what we need from the layer config
     try:
         layer_id = layer_config['layer_id']
-        static = layer_config['static']
+        # The GetCapabilities service treats a layer with no 'static' key as static; match it here
+        # rather than failing, which would abort configuration for every layer in the endpoint.
+        static = layer_config.get('static', True)
         projection = layer_config['projection']
         tilematrixset = layer_config['tilematrixset']
         try:
@@ -505,7 +507,7 @@ def make_layer_config(endpoint_config, layer):
     data_file_path = layer_config['source_mrf'].get('data_file_path', None)
     data_file_uri = layer_config['source_mrf'].get('data_file_uri', None)
     # Check if data_file_uri is actually a local path
-    if not any(x in data_file_uri for x in ['http://', 'https://', '{S3_URL}', '{SHAPEFILE_BUCKET}']):
+    if data_file_uri and not any(x in data_file_uri for x in ['http://', 'https://', '{S3_URL}', '{SHAPEFILE_BUCKET}']):
         data_file_path = data_file_uri
         data_file_uri = None
     if not data_file_path and not data_file_uri:

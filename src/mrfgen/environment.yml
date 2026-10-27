@@ -14,7 +14,7 @@ dependencies:
   - setuptools =84.2.1
   #
   # mrfgen dependencies
-  - gdal =3.6.4
+  - gdal =3.13.2
   - numpy =1.26.4
   - pillow =13
   - rasterio =1.4.4
