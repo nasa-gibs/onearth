@@ -11,10 +11,10 @@ dependencies:
   # For building the Cython-based C extension
   - c-compiler
   - cython =3.1.2
-  - setuptools =83.0.0
+  - setuptools =84.2.1
   #
   # mrfgen dependencies
   - gdal =3.13.2
   - numpy =1.26.4
   - pillow =13
-  - rasterio =1.4
+  - rasterio =1.4.4
