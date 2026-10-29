@@ -24,13 +24,36 @@ Release notes for versions prior to 2.10.0 are available on the
   SECURITY and TESTING docs, GitHub issue/PR templates, Dependabot config,
   pre-commit hooks (detect-secrets, Grype), and a modernized secrets-scan
   workflow (TruffleHog v3 + Gitleaks)
+- `MS_DEBUGLEVEL`, `CPL_DEBUG` and `PROJ_DEBUG` environment variables for the
+  onearth-wms container. They are applied to the mapfile headers and passed to
+  mapserv.fcgi processes, and invalid values fall back to the defaults (`0`/`OFF`)
+- `oe_sync_s3_configs.py` now syncs `.brn` files
+- Documentation on WMS container disk usage in production, including tmpfs and
+  log driver settings
 
 ### Changed
 - Replaced Redis with Valkey packages and Python client libraries
 - The onearth-tools and onearth-test containers now run as the non-root
   `www-data` user, matching the service images
-- Bumped urllib3 to 2.8.0, cairosvg to 2.9.1, and updated drifted package pins in the
-  onearth-tools image
+- Reduced disk and inode usage in the WMS container:
+  - MapServer, GDAL and PROJ debug output is now off by default in the sample
+    and oe-status mapfile headers
+  - The MapServer error log and `cron_jobs.log` now rotate hourly, and also
+    whenever they grow past 100M (checked every 10 minutes)
+  - Files in `/tmp` older than 60 minutes are cleaned up
+  - `FcgidProcessLifetime` is set to 1800 seconds
+  - Stale mod_fcgid sockets are removed on startup
+  - docker-compose mounts `/run/httpd` as tmpfs and caps json-file log sizes
+- WMS container restarts no longer duplicate cron entries, and `cron_jobs.log`
+  is now appended to instead of overwritten
+- Removed the `requirements.txt` pip install from the WMS Dockerfile
+- mrfgen and vectorgen (`oe_json_to_uvtile.py`) no longer depend on Pillow;
+  alpha compositing and PNG output now use NumPy and GDAL
+- Bumped urllib3 to 2.8.0, cairosvg to 2.9.1, Pillow to 13.0.0, setuptools to
+  84.2.1, rasterio to 1.4.4, valkey-compat-redis to 8.0.11, Go to 1.27.2, and
+  supercronic to 0.2.51, and updated drifted package pins in the onearth-tools
+  image
+- `local-mrf-import-and-test` now requires Python 3.12+ and Pillow 13+
 
 ### Fixed
 - Reprojecting paletted PNGs no longer produces unexpectedly opaque tiles
@@ -54,6 +77,12 @@ Release notes for versions prior to 2.10.0 are available on the
   GetCapabilities service, instead of aborting configuration for the whole endpoint
 - `oe2_wmts_configure.py` no longer fails on a `source_mrf` that specifies
   `data_file_path` without `data_file_uri`
+- Time service cluster key scans now work with valkey-py, and the fallback
+  scans all primaries
+- Time service database errors during snap requests are now returned as a 503
+  response
+- Renamed a test TIFF to remove a `:` from its filename, which is not allowed on
+  some filesystems
 
 ## [2.10.0] - 2026-08-03
 
