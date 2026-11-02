@@ -100,4 +100,4 @@ RUN cp -R /home/oe2/onearth/src/demo /var/www/html/
 
 #interval:30s, timeout:30s, start-period:30s, retries:3
 HEALTHCHECK --start-period=30s \
-  CMD curl --fail http://localhost/wmts/oe-status/wmts.cgi?SERVICE=WMTS&request=GetCapabilities || exit 1
+  CMD ["curl", "--fail", "-s", "-o", "/dev/null", "http://localhost/oe-status/gc/gc_service?request=wmtsgetcapabilities"]

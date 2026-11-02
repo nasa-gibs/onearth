@@ -31,6 +31,7 @@ services:
     networks:
       - oe2
     restart: always
+    init: true
   onearth-tile-services:
     container_name: onearth-tile-services
     hostname: onearth-tile-services
@@ -56,6 +57,7 @@ services:
     networks:
       - oe2
     restart: always
+    init: true
   onearth-capabilities:
     container_name: onearth-capabilities
     hostname: onearth-capabilities
@@ -76,6 +78,7 @@ services:
     networks:
       - oe2
     restart: always
+    init: true
   onearth-reproject:
     container_name: onearth-reproject
     hostname: onearth-reproject
@@ -102,6 +105,7 @@ services:
     networks:
       - oe2
     restart: always
+    init: true
   onearth-wms:
     container_name: onearth-wms
     hostname: onearth-wms
@@ -140,6 +144,7 @@ services:
     networks:
       - oe2
     restart: always
+    init: true
   onearth-demo:
     container_name: onearth-demo
     hostname: onearth-demo
@@ -166,6 +171,7 @@ services:
     networks:
       - oe2
     restart: always
+    init: true
   onearth-tools:
     container_name: onearth-tools
     platform: ${DOCKER_PLATFORM_OPTION}
@@ -183,6 +189,7 @@ services:
     networks:
       - oe2
     restart: always
+    init: true
     profiles:
       - enable-tools
     deploy:

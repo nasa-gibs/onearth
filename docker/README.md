@@ -55,7 +55,7 @@ OnEarth Docker containers accept the following environment variables. Use the `-
 * DEBUG_LOGGING: `true/false` (defaults `false`) whether to use DEBUG level logging for Apache HTTPD
 * S3_CONFIGS: S3 bucket name used for configuration files (e.g., gitc-onearth-configs)
 * SERVER_STATUS: `true/false` (defaults `false`) whether to enable the [mod_status](https://httpd.apache.org/docs/2.4/mod/mod_status.html) Apache server status page for this service (/server-status)
-* HealthCheck: http://localhost/wmts/oe-status/wmts.cgi?SERVICE=WMTS&request=GetCapabilities
+* HealthCheck: http://localhost/oe-status/gc/gc_service?request=wmtsgetcapabilities
 
 ### onearth-reproject
 * DEBUG_LOGGING: `true/false` (defaults `false`) whether to use DEBUG level logging for Apache HTTPD

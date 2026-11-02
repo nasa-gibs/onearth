@@ -84,4 +84,4 @@ CMD sh start_reproject.sh "$DEBUG_LOGGING" "$TILES_HEALTHCHECK" "$GC_HEALTHCHECK
 
 #interval:30s, timeout:30s, start-period:300s, retries:3
 HEALTHCHECK --start-period=60s \
-  CMD curl --fail http://localhost/oe-status_reproject/Raster_Status/default/2004-08-01/GoogleMapsCompatible_Level3/0/0/0.jpeg || exit 1 
+  CMD ["curl", "--fail", "-s", "-o", "/dev/null", "http://localhost/oe-status_reproject/Raster_Status/default/2004-08-01/GoogleMapsCompatible_Level3/0/0/0.jpeg"]

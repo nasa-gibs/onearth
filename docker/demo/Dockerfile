@@ -48,4 +48,4 @@ WORKDIR /home/oe2
 CMD sh start_demo.sh "$DEBUG_LOGGING"
 
 #interval:30s, timeout:30s, start-period:0s, retries:3
-HEALTHCHECK CMD curl --fail http://localhost/demo/ || exit 1 
+HEALTHCHECK CMD ["curl", "--fail", "-s", "-o", "/dev/null", "http://localhost/demo/"]

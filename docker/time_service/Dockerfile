@@ -76,4 +76,4 @@ CMD sh start_time_service.sh "$S3_URL" "$REDIS_HOST" "$REDIS_HOST_READER" "$DEBU
 
 #interval:30s, timeout:30s, start-period:30s, retries:3
 HEALTHCHECK --start-period=30s \
-  CMD curl --fail http://localhost/oe2-time-service-proxy-onearth-time-service || exit 1 
+  CMD ["curl", "--fail", "-s", "-o", "/dev/null", "http://localhost/oe2-time-service-proxy-onearth-time-service"]
