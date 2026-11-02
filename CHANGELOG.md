@@ -10,7 +10,7 @@ Release notes for versions prior to 2.10.0 are available on the
 
 ## [Unreleased]
 
-## [2.11.0] - 2026-10-13
+## [2.11.0] - 2026-11-02
 
 ### Added
 - Group layer support in the WMS time service (`wms_time_service.lua`) and
@@ -54,6 +54,11 @@ Release notes for versions prior to 2.10.0 are available on the
   supercronic to 0.2.51, and updated drifted package pins in the onearth-tools
   image
 - `local-mrf-import-and-test` now requires Python 3.12+ and Pillow 13+
+- All Docker image healthchecks now use exec form and discard the response
+  body, so URLs are no longer parsed by a shell and `docker inspect` no longer
+  stores tile/response bytes in the health log
+- Both docker-compose files now set `init: true` on all running services, so
+  orphaned processes are reaped and containers stop promptly on SIGTERM
 
 ### Fixed
 - Reprojecting paletted PNGs no longer produces unexpectedly opaque tiles
@@ -83,6 +88,10 @@ Release notes for versions prior to 2.10.0 are available on the
   response
 - Renamed a test TIFF to remove a `:` from its filename, which is not allowed on
   some filesystems
+- The onearth-capabilities healthcheck always passed: an unquoted `&` sent curl
+  to the background, and the URL it checked doesn't exist in that container.
+  Each check also left a zombie process behind. The healthcheck now queries
+  `/oe-status/gc/gc_service?request=wmtsgetcapabilities`
 
 ## [2.10.0] - 2026-08-03
 
