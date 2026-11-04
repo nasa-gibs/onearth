@@ -59,6 +59,11 @@ Release notes for versions prior to 2.10.0 are available on the
   stores tile/response bytes in the health log
 - Both docker-compose files now set `init: true` on all running services, so
   orphaned processes are reaped and containers stop promptly on SIGTERM
+- The time service now logs through Python `logging` instead of `print()`.
+  Per-request timing (`step=...`) and Redis mode/scan messages are only logged
+  when `DEBUG_LOGGING=true`, so routine requests no longer fill the Apache
+  error log with `[wsgi:error]` entries; warnings and errors are still logged
+- Removed unused imports from the time service
 
 ### Fixed
 - Reprojecting paletted PNGs no longer produces unexpectedly opaque tiles
