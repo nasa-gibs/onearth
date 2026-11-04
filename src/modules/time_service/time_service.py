@@ -10,14 +10,16 @@ Licensed under the Apache License, Version 2.0
 
 import hashlib
 import json
+import logging
 import math
 import re
-import socket
 import time
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional, Tuple, Union
-from urllib.parse import parse_qs, unquote
+from urllib.parse import unquote
 import valkey
+
+logger = logging.getLogger("time_service")
 
 
 class OnearthTimeService:
@@ -344,7 +346,7 @@ class OnearthTimeService:
             # Update the filtered periods based on the requested periods start/end 
             if start_snap_date:
                 if not isinstance(start_snap_date, datetime):
-                    print("ERROR: periods_start is not a datetime object")
+                    logger.error("periods_start is not a datetime object")
                 parsed_period = filtered_periods[0].split("/")
                 if start_snap_date.hour > 0 or start_snap_date.minute > 0 or start_snap_date.second > 0:
                     start_snap_date_string = start_snap_date.strftime(self.DATETIME_FORMAT)
@@ -353,7 +355,7 @@ class OnearthTimeService:
                 filtered_periods[0] = start_snap_date_string + "/" + parsed_period[1] + "/" + parsed_period[2]
             if end_snap_date:
                 if not isinstance(end_snap_date, datetime):
-                    print("ERROR: periods_end is not a datetime object")
+                    logger.error("periods_end is not a datetime object")
                 
                 parsed_period = filtered_periods[-1].split("/")
                 if end_snap_date.hour > 0 or end_snap_date.minute > 0 or end_snap_date.second > 0:
@@ -396,7 +398,7 @@ class OnearthTimeService:
                 read_from_replicas=True,  # Distribute reads across replicas
                 reinitialize_steps=10,  # Auto-reconnect on topology changes
             )
-            print(f"INFO: Redis Cluster mode enabled for host {options['host']}")
+            logger.info("Redis Cluster mode enabled for host %s", options['host'])
         else:
             # Use standard Redis client for single instance
             client = valkey.Valkey(
@@ -407,7 +409,7 @@ class OnearthTimeService:
                 socket_connect_timeout=10,  # Connection timeout
                 health_check_interval=30  # Check connection health every 30s
             )
-            print(f"INFO: Redis single instance mode for host {options['host']}")
+            logger.info("Redis single instance mode for host %s", options['host'])
         
         def handler(uuid: str, layer_name: Optional[str] = None, lookup_keys: Optional[List[str]] = None,
                    snap_date_string: Optional[str] = None, periods_start: Optional[str] = None,
@@ -462,11 +464,11 @@ class OnearthTimeService:
                     return self.redis_get_all_layers(client, prefix_string, periods_start, periods_end)
                     
             except Exception as e:
-                print(f"ERROR querying Redis: {e}")
+                logger.error("Error querying Redis: %s", e)
                 return {"err_msg": "Time database error", "status": 503}
             finally:
                 duration = int(time.time() * 1000 * 1000 - start_db_request)
-                print(f"step=time_database_request duration={duration} uuid={uuid}")
+                logger.debug("step=time_database_request duration=%d uuid=%s", duration, uuid)
                 
         return handler
     
@@ -480,14 +482,14 @@ class OnearthTimeService:
 
         if is_cluster:
             # Cluster mode: scan all primary nodes
-            print("INFO: Scanning Redis cluster for layers")
+            logger.debug("Scanning Redis cluster for layers")
             try:
                 # Get all primary nodes from the cluster
                 nodes = client.get_nodes()
                 for node in nodes:
                     # Only scan primary nodes (not replicas)
                     if node.server_type == 'primary':
-                        print(f"INFO: Scanning node {node.name} (primary)")
+                        logger.debug("Scanning node %s (primary)", node.name)
                         cursor = 0
                         while True:
                             # Use scan_iter on the node's connection for efficiency
@@ -503,16 +505,16 @@ class OnearthTimeService:
                             if cursor == 0:
                                 break
             except Exception as e:
-                print(f"ERROR scanning Redis cluster: {e}")
+                logger.error("Error scanning Redis cluster: %s", e)
                 # Fall back to valkey-py's cluster-aware scan_iter across all primaries if the per-node scan fails
-                print("INFO: Falling back to cluster-wide SCAN")
+                logger.warning("Falling back to cluster-wide SCAN")
                 keys = list(client.scan_iter(match=f"{prefix_string}layer:*", count=1000,
                                              target_nodes=client.PRIMARIES))
                 self._process_layer_keys(client, keys, prefix_string, periods_start,
                                         periods_end, layers)
         else:
             # Single instance mode: use regular scan
-            print("INFO: Scanning single Redis instance for layers")
+            logger.debug("Scanning single Redis instance for layers")
             cursor = 0
             while True:
                 cursor, keys = client.scan(cursor, match=f"{prefix_string}layer:*")
@@ -643,7 +645,7 @@ class OnearthTimeService:
             if not query_string or not layer_name:
                 # use int to round to the nearest integer to prevent "number has no integer representation" error
                 duration = int(time.time() * 1000 * 1000 - start_timestamp)
-                print(f"step=timesnap_request duration={duration} uuid={uuid}")
+                logger.debug("step=timesnap_request duration=%d uuid=%s", duration, uuid)
                 
                 layer_datetime_info = layer_handler(uuid, None, lookup_keys, None, periods_start, periods_end)
                 if layer_datetime_info.get("err_msg"):
@@ -662,7 +664,7 @@ class OnearthTimeService:
             if not request_date_string:
                 # use int to round to the nearest integer to prevent "number has no integer representation" error
                 duration = int(time.time() * 1000 * 1000 - start_timestamp)
-                print(f"step=timesnap_request duration={duration} uuid={uuid}")
+                logger.debug("step=timesnap_request duration=%d uuid=%s", duration, uuid)
                 
                 if limit or skip > 0:
                     layer_datetime_info = self.apply_skip_limit(layer_datetime_info, skip, limit)
@@ -681,13 +683,13 @@ class OnearthTimeService:
                 }
                 
                 duration = int(time.time() * 1000 * 1000 - start_timestamp)
-                print(f"step=timesnap_request duration={duration} uuid={uuid}")
+                logger.debug("step=timesnap_request duration=%d uuid=%s", duration, uuid)
                 return self.send_response(200, json.dumps(out_msg))
             
             # Send error message if date is in a bad format
             if not re.match(self.DATE_TEMPLATE, request_date_string) and not re.match(self.DATETIME_TEMPLATE, request_date_string):
                 duration = int(time.time() * 1000 * 1000 - start_timestamp)
-                print(f"step=timesnap_request duration={duration} uuid={uuid}")
+                logger.debug("step=timesnap_request duration=%d uuid=%s", duration, uuid)
                 return self.send_response(400, json.dumps({"err_msg": "Invalid Date"}))
             
             # Send error message if we can't parse the date for any other reason
@@ -695,7 +697,7 @@ class OnearthTimeService:
                 req_date = datetime.fromisoformat(request_date_string.replace('Z', '+00:00')).replace(tzinfo=None)
             except ValueError:
                 duration = int(time.time() * 1000 * 1000 - start_timestamp)
-                print(f"step=timesnap_request duration={duration} uuid={uuid}")
+                logger.debug("step=timesnap_request duration=%d uuid=%s", duration, uuid)
                 return self.send_response(400, json.dumps({"err_msg": "Invalid Date"}))
             
             # Find snap date if date request is valid
@@ -719,7 +721,7 @@ class OnearthTimeService:
                 out_msg = {"err_msg": "Date out of range"}
             
             duration = int(time.time() * 1000 * 1000 - start_timestamp)
-            print(f"step=timesnap_request duration={duration} uuid={uuid}")
+            logger.debug("step=timesnap_request duration=%d uuid=%s", duration, uuid)
             return self.send_response(200, json.dumps(out_msg))
         
         return handler

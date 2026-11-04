@@ -66,6 +66,7 @@ echo "[$(date)] OnEarth configs copy/download completed" >> /var/log/onearth/con
 mkdir -p /var/www/html/time_service
 cp wsgi_app_time_service.py /var/www/html/time_service/wsgi_app_time_service.py
 sed -i 's@{REDIS_HOST}@'$REDIS_HOST_READER'@g' /var/www/html/time_service/wsgi_app_time_service.py
+sed -i 's@{DEBUG_LOGGING}@'$DEBUG_LOGGING'@g' /var/www/html/time_service/wsgi_app_time_service.py
 
 # Start Redis and load sample data if running locally
 if [ "$REDIS_HOST" = "127.0.0.1" ]; then
