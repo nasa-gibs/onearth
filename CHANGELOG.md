@@ -71,6 +71,8 @@ Release notes for versions prior to 2.10.0 are available on the
 - `mod_wmts_wrapper` and `mod_convert` only strip a real time-service-appended
   date (`YYYYDDDhhmmss`) from the filename when computing
   `Layer-Identifier-Actual`
+- Layers served through `mod_convert` now return the `Layer-Identifier-Request`, `Layer-Identifier-Actual`,
+  `Layer-Time-Request` and `Layer-Time-Actual` response headers
 - Several edge cases in `periods.py` when copying dates: a date already
   present on one key no longer skips the others, and the default date is now
   read from and written to the right keys
