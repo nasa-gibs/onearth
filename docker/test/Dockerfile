@@ -268,6 +268,9 @@ RUN chmod 1777 /tmp && chmod 755 -R /etc/pki && \
 #setcap to bind to privileged ports as non-root
 RUN setcap 'cap_net_bind_service=+ep' /usr/sbin/httpd && getcap /usr/sbin/httpd
 
+# Remove OpenSSH (not needed at runtime)
+RUN rpm -qa 'openssh*' | xargs -r rpm -e --nodeps
+
 # Change user
 USER www-data
 
