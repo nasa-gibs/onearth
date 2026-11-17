@@ -20,7 +20,7 @@ RUN dnf -y update && \
 	dnf install -y epel-release-10-6.el10 && \
     dnf install -y \
         rpm-build-4.19.1.1 \
-        lua-devel-5.4.6 \
+        lua-devel-5.4.8 \
         jansson-devel-2.14 \
         libpng-devel-1.6.40 \
         pcre2-devel-10.44 \
@@ -30,7 +30,7 @@ RUN dnf -y update && \
         libjpeg-turbo-devel-3.0.2 \
         libxml2-devel-2.12.5 \
         luarocks-3.9.2 \
-        valkey-compat-redis-8.0.11 \
+        valkey-compat-redis-8.1.10 \
         cronie-1.7.0 \
         logrotate-3.22.0 \
         fribidi-devel-1.0.14 \
@@ -41,7 +41,7 @@ RUN dnf -y update && \
         proj-devel-9.6.0 \
         geos-3.13.1 \
         geos-devel-3.13.1 \
-        python3-devel-3.12.14 \
+        python3-devel-3.12.16 \
         protobuf-c-devel-1.5.0 && \
 	dnf clean all
 

@@ -18,7 +18,7 @@ RUN dnf -y update && \
     dnf config-manager --set-enabled devel && \
 	dnf install -y epel-release-10-6.el10 && \
     dnf install -y \
-        lua-devel-5.4.6 \
+        lua-devel-5.4.8 \
         jansson-devel-2.14 \
         libpng-devel-1.6.40 \
         pcre2-devel-10.44 \
@@ -27,14 +27,13 @@ RUN dnf -y update && \
         libcurl-devel-8.12.1 \
         libjpeg-turbo-devel-3.0.2 \
         libxml2-devel-2.12.5 \
-        mod_ssl-1:2.4.63-13.el10_2.1 \
-        openssl-devel-1:3.5.8 \
-        openssl-devel-1:3.5.8 \
+        mod_ssl-1:2.4.63-13.el10_2.8 \
+        openssl-devel-1:3.5.9 \
         luarocks-3.9.2 \
-        valkey-compat-redis-8.0.11 \
+        valkey-compat-redis-8.1.10 \
         cronie-1.7.0 \
         logrotate-3.22.0 \
-        python3-devel-3.12.13 \
+        python3-devel-3.12.16 \
         cmake-3.31.8 \
         parallel && \
     dnf clean all
