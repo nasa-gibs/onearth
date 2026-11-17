@@ -40,7 +40,8 @@ Release notes for versions prior to 2.10.0 are available on the
   AlmaLinux 10 repos now carry: lua-devel 5.4.8, python3-devel 3.12.16 and
   valkey-compat-redis 8.1.10 in both, plus mod_ssl 2.4.63-13.el10_2.8 and
   openssl-devel 3.5.9 in onearth-deps (whose duplicate `openssl-devel` entry
-  was also removed)
+  was also removed). The patched httpd is now rebuilt from the
+  `httpd-2.4.63-13.el10_2.8` source RPM instead of the older `httpd-2.4.63-13.el10_2.4`.
 - `local-mrf-import-and-test` now requires Python 3.12+ and Pillow 13+
 - All Docker image healthchecks now use exec form and discard the response
   body, so URLs are no longer parsed by a shell and `docker inspect` no longer

@@ -90,7 +90,7 @@ RUN git clone --depth=1 https://github.com/google/brunsli.git && \
 WORKDIR /tmp
 RUN dnf install -y yum-utils-4.7.0 rpm-build-4.19.1.1 && \
     dnf clean all && \
-    yumdownloader --source httpd-2.4.63-13.el10_2.4 && \
+    yumdownloader --source httpd-2.4.63-13.el10_2.8 && \
     HOME="/tmp" rpm -ivh httpd-*.src.rpm && \
     yum-builddep -y /tmp/rpmbuild/SPECS/httpd.spec
 
