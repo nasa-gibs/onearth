@@ -24,7 +24,7 @@ RUN dnf -y update && \
         pcre2-devel-10.44 \
         wget-1.24.5 \
         libyaml-devel-0.2.5 \
-        libcurl-devel-8.12.1 \
+        libcurl-devel-8.12.1-9.el10_3 \
         libjpeg-turbo-devel-3.0.2 \
         libxml2-devel-2.12.5 \
         mod_ssl-1:2.4.63-13.el10_2.8 \
