@@ -1,9 +1,0 @@
-/var/log/onearth/time_service.log {
-    hourly
-    rotate 1
-    maxage 1
-    missingok
-    notifempty
-    compress
-    delaycompress
-}

@@ -146,6 +146,5 @@ htcacheclean -d 30 -t -l 64M -L 200000 -p /tmp/apache
 exec tail -qFn 10000 \
   /var/log/cron_jobs.log \
   /var/log/onearth/config.log \
-  /var/log/onearth/time_service.log \
   /etc/httpd/logs/access_log \
   /etc/httpd/logs/error_log

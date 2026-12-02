@@ -34,14 +34,12 @@ RUN cp /home/oe2/onearth/src/modules/time_service/utils/periods.py /usr/bin/
 RUN cp /home/oe2/onearth/src/scripts/oe_sync_s3_configs.py /usr/bin/
 
 # Create OnEarth config log
-RUN mkdir /var/log/onearth && touch /var/log/onearth/config.log && chmod 777 /var/log/onearth/config.log && \
-    touch /var/log/onearth/time_service.log
+RUN mkdir /var/log/onearth && touch /var/log/onearth/config.log && chmod 777 /var/log/onearth/config.log
 
 # Setup cron for logrotate
 RUN cp /home/oe2/onearth/docker/logrotate /etc/cron.hourly/ && \
     chmod 755 /etc/cron.hourly/logrotate && \
-    cp /home/oe2/onearth/docker/logrotate.hourly.httpd /etc/logrotate.d/httpd && \
-    cp /home/oe2/onearth/docker/time_service/logrotate.hourly.time_service /etc/logrotate.d/time_service
+    cp /home/oe2/onearth/docker/logrotate.hourly.httpd /etc/logrotate.d/httpd
 
 RUN mkdir /onearth && mkdir -p /etc/onearth
 

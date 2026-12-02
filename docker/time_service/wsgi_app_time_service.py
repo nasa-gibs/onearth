@@ -1,7 +1,6 @@
 import sys
 import json
 import logging
-import logging.handlers
 import time
 
 from time_service import OnearthTimeService
@@ -12,17 +11,8 @@ REDIS_HOST = "{REDIS_HOST}"
 # Debug logging configuration, replaced by start_time_service.sh
 DEBUG_LOGGING = "{DEBUG_LOGGING}"
 
-# mod_wsgi logs anything written to stderr as [wsgi:error], so log to a dedicated file instead
-TIME_SERVICE_LOG = "/var/log/onearth/time_service.log"
-try:
-    # WatchedFileHandler reopens the file after logrotate moves it
-    log_handler = logging.handlers.WatchedFileHandler(TIME_SERVICE_LOG)
-except OSError:
-    log_handler = logging.StreamHandler(sys.stderr)
-
 # only emit warnings and errors unless debug logging is enabled
-logging.basicConfig(handlers=[log_handler], level=logging.WARNING,
-                    format="[%(asctime)s] [%(name)s:%(levelname)s] [pid %(process)d:tid %(thread)d] %(message)s")
+logging.basicConfig(stream=sys.stderr, level=logging.WARNING, format="%(levelname)s: %(message)s")
 logging.getLogger("time_service").setLevel(logging.DEBUG if DEBUG_LOGGING == "true" else logging.WARNING)
 logger = logging.getLogger("time_service.wsgi")
 
