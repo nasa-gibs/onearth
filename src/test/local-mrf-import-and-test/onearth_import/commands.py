@@ -796,7 +796,7 @@ def _layer_default_date(
     prefix = _redis_prefix(ts_keys)
     result = d.exec_cmd(
         P.TIME_SERVICE,
-        f"redis-cli -n 0 GET {shlex.quote(prefix + 'layer:' + layer_id + ':default')}",
+        f"valkey-cli -n 0 GET {shlex.quote(prefix + 'layer:' + layer_id + ':default')}",
         check=False,
     )
     val = result.stdout.strip()

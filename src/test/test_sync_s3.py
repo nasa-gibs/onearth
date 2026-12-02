@@ -112,7 +112,7 @@ class TestSyncS3(unittest.TestCase):
         os.environ["AWS_SECRET_ACCESS_KEY"] = "testing"
         # Start moto server. Not using `run_command()` here because moto server hangs when `universal_newlines=True`
         cmd = "python3 -m moto.server -p 5000"
-        self.moto_process = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.moto_process = subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(5)
         # set up mock s3 bucket
         try:
@@ -359,10 +359,12 @@ class TestSyncS3(unittest.TestCase):
         success, failure_msg = compare_directories(self.sync_dir_path, mock_dir_path, "oe_sync_idx.py", check_diff_files=True)
         self.assertTrue(success, failure_msg)
 
-    """
+
     # Test syncing a directory of configs with an empty S3 bucket.
-    # Passes if the configs are all deleted from the directory.
-    def test_sync_configs_delete_all(self):
+    # oe_sync_s3_configs.py only deletes files under projections found in the bucket,
+    # so an empty bucket should never cause local configs to be wiped.
+    # Passes if the directory remains unchanged.
+    def test_sync_configs_empty_bucket(self):
         test_dir_name = "test_configs_delete"
         test_dir_path = os.path.join(os.getcwd(), TEST_FILES_DIR, test_dir_name)
         for filename in os.listdir(test_dir_path):
@@ -370,19 +372,15 @@ class TestSyncS3(unittest.TestCase):
         cmd = "python3 /home/oe2/onearth/src/scripts/oe_sync_s3_configs.py -b {0} -d {1} -s {2}".format(TEST_BUCKET, self.sync_dir_path, MOCK_S3_URI)
         run_command(cmd)
         # check results
-        success = True
-        failure_msg = "\noe_sync_s3_configs.py failed to delete the following file(s) from {0} that weren't in the S3 bucket:".format(self.sync_dir_path)
-        for _, _, files in os.walk(self.sync_dir_path):
-            for name in files:
-                success = False
-                failure_msg += "\n- {0}".format(name)
+        success, _ = compare_directories(self.sync_dir_path, test_dir_path, "oe_sync_s3_configs.py", check_diff_files=True)
+        failure_msg = "{0} has been altered. The directory should not be altered when oe_sync_s3_configs.py is run against an empty S3 bucket.".format(self.sync_dir_path)
         self.assertTrue(success, failure_msg)
-    """
 
-    """
     # Test syncing a directory of IDX files with an empty S3 bucket.
-    # Passes if the directory's IDX files are deleted.
-    def test_sync_idx_delete_all(self):
+    # oe_sync_s3_idx.py only deletes files under projections/layers found in the bucket,
+    # so an empty bucket should never cause local IDX files to be wiped.
+    # Passes if the directory remains unchanged.
+    def test_sync_idx_empty_bucket(self):
         test_dir_name = "test_idx_delete"
         test_dir_path = os.path.join(os.getcwd(), TEST_FILES_DIR, test_dir_name)
         shutil.rmtree(self.sync_dir_path)
@@ -390,14 +388,95 @@ class TestSyncS3(unittest.TestCase):
         cmd = "python3 /home/oe2/onearth/src/scripts/oe_sync_s3_idx.py -b {0} -d {1} -s {2}".format(TEST_BUCKET, self.sync_dir_path, MOCK_S3_URI)
         run_command(cmd)
         # check results
-        success = True
-        failure_msg = "\noe_sync_s3_idx.py failed to delete the following file(s) from {0} that weren't in the S3 bucket:".format(self.sync_dir_path)
-        for _, _, files in os.walk(self.sync_dir_path):
-            for name in files:
-                success = False
-                failure_msg += "\n- {0}".format(name)
+        success, _ = compare_directories(self.sync_dir_path, test_dir_path, "oe_sync_s3_idx.py", check_diff_files=True)
+        failure_msg = "{0} has been altered. The directory should not be altered when oe_sync_s3_idx.py is run against an empty S3 bucket.".format(self.sync_dir_path)
         self.assertTrue(success, failure_msg)
-    """
+  
+    # Test syncing an empty directory with an S3 bucket containing shapefiles.
+    # Passes if the shapefiles are downloaded.
+    def test_sync_shapefile_download_to_empty(self):
+        mock_dir_name = "test_shp"
+        mock_dir_path = os.path.join(os.getcwd(), MOCK_DIR, mock_dir_name)
+        upload_files(mock_dir_path)
+        cmd = "python3 /home/oe2/onearth/src/scripts/oe_sync_s3_shapefiles.py -b {0} -d {1} -s {2}".format(TEST_BUCKET, self.sync_dir_path, MOCK_S3_URI)
+        run_command(cmd)
+        # check results
+        success, failure_msg = compare_directories(self.sync_dir_path, mock_dir_path, "oe_sync_s3_shapefiles.py")
+        self.assertTrue(success, failure_msg)
+    
+    # Test syncing a directory with an S3 bucket containing some shapefiles
+    # that already exist in the directory and some that do not.
+    # Passes if the missing shapefiles are downloaded.
+    def test_sync_shapefile_download(self):
+        test_dir_name = "test_shp_download"
+        mock_dir_name = "test_shp"
+        test_dir_path = os.path.join(os.getcwd(), TEST_FILES_DIR, test_dir_name)
+        mock_dir_path = os.path.join(os.getcwd(), MOCK_DIR, mock_dir_name)
+        shutil.rmtree(self.sync_dir_path)
+        shutil.copytree(os.path.join(test_dir_path), self.sync_dir_path)
+        upload_files(mock_dir_path)
+        cmd = "python3 /home/oe2/onearth/src/scripts/oe_sync_s3_shapefiles.py -b {0} -d {1} -s {2}".format(TEST_BUCKET, self.sync_dir_path, MOCK_S3_URI)
+        run_command(cmd)
+        # check results
+        success, failure_msg = compare_directories(self.sync_dir_path, mock_dir_path, "oe_sync_s3_shapefiles.py")
+        self.assertTrue(success, failure_msg)
+    
+    # Test syncing a directory of shapefiles with an S3 bucket containing some shapefiles
+    # that the directory lacks and not containing other shapefiles that the directory has.
+    # Passes if the directory's missing shapefiles are downloaded and its extra shapefiles are deleted.
+    def test_sync_shapefile_download_delete(self):
+        test_dir_name = "test_shp_download_delete"
+        mock_dir_name = "test_shp"
+        test_dir_path = os.path.join(os.getcwd(), TEST_FILES_DIR, test_dir_name)
+        mock_dir_path = os.path.join(os.getcwd(), MOCK_DIR, mock_dir_name)
+        shutil.rmtree(self.sync_dir_path)
+        shutil.copytree(os.path.join(test_dir_path), self.sync_dir_path)
+        upload_files(mock_dir_path)
+        cmd = "python3 /home/oe2/onearth/src/scripts/oe_sync_s3_shapefiles.py -b {0} -d {1} -s {2}".format(TEST_BUCKET, self.sync_dir_path, MOCK_S3_URI)
+        run_command(cmd)
+        # check results
+        success, failure_msg = compare_directories(self.sync_dir_path, mock_dir_path, "oe_sync_s3_shapefiles.py")
+        self.assertTrue(success, failure_msg)
+
+    # Test using the `-n` argument to perform a "dry run" of the S3 syncing without
+    # actually downloading or deleting any shapefiles from the directory.
+    # Passes if the directory remains unchanged.
+    def test_sync_shapefile_dry_run(self):
+        test_dir_name = "test_shp_download_delete"
+        mock_dir_name = "test_shp"
+        test_dir_path = os.path.join(os.getcwd(), TEST_FILES_DIR, test_dir_name)
+        mock_dir_path = os.path.join(os.getcwd(), MOCK_DIR, mock_dir_name)
+        shutil.rmtree(self.sync_dir_path)
+        shutil.copytree(os.path.join(test_dir_path), self.sync_dir_path)
+        upload_files(mock_dir_path)
+        cmd = "python3 /home/oe2/onearth/src/scripts/oe_sync_s3_shapefiles.py -n -b {0} -d {1} -s {2}".format(TEST_BUCKET, self.sync_dir_path, MOCK_S3_URI)
+        run_command(cmd)
+        # check results
+        # this time ensure that the directory's contents haven't changed
+        success, _ = compare_directories(self.sync_dir_path, test_dir_path, "oe_sync_s3_shapefiles.py")
+        failure_msg = "{0} has been altered. The directory should not be altered when -n (or --dry-run) are used when running oe_sync_s3_shapefiles.py.".format(self.sync_dir_path)
+        self.assertTrue(success, failure_msg)
+    
+    # Test syncing a directory of shapefiles with an S3 bucket such that the directory's shapefiles
+    # are overwritten by the shapefiles in the S3 bucket using `-f` (`--force`).
+    # The shapefiles in this test's directory are named as MODIS_Aqua_Thermal_Anomalies_All_v61_NRT-2023178000000
+    # but have the contents of VIIRS_NOAA20_Thermal_Anomalies_375m_All_v2_NRT-2023289000000, which should be overwritten.
+    # These files should be overwritten with their correct contents after syncing with the S3 bucket.
+    # Passes if the contents of the directory's files matches the contents of the files in the S3 bucket.
+    def test_sync_shapefile_force(self):
+        test_dir_name = "test_shp_force"
+        mock_dir_name = "test_shp"
+        test_dir_path = os.path.join(os.getcwd(), TEST_FILES_DIR, test_dir_name)
+        mock_dir_path = os.path.join(os.getcwd(), MOCK_DIR, mock_dir_name)
+        shutil.rmtree(self.sync_dir_path)
+        shutil.copytree(os.path.join(test_dir_path), self.sync_dir_path)
+        upload_files(mock_dir_path)
+        cmd = "python3 /home/oe2/onearth/src/scripts/oe_sync_s3_shapefiles.py -f -b {0} -d {1} -s {2}".format(TEST_BUCKET, self.sync_dir_path, MOCK_S3_URI)
+        run_command(cmd)
+        # check results
+        success, failure_msg = compare_directories(self.sync_dir_path, mock_dir_path, "oe_sync_s3_shapefiles.py", check_diff_files=True)
+        self.assertTrue(success, failure_msg)
+    
     
     @classmethod
     def tearDown(self):

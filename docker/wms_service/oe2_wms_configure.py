@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import json
 import requests
 import sys
 import yaml
@@ -125,6 +126,14 @@ def strip_decode_bytes_format(string):
         return match.group(match.lastindex)
     return string
 
+def get_group_names(layer_group_path):
+    # MapServer creates a WMS group layer for each element of a (possibly nested) wms_layer_group path
+    return [name for name in str(layer_group_path).split('/') if name]
+
+def get_layer_group_map_path(mapfile_location):
+    # Must match the location used by make_wms_time_endpoint.lua
+    return Path(re.sub(r'\.map$', '', str(mapfile_location)) + '_layer_groups.json')
+
 def bulk_replace(source_str, replace_list):
     out_str = source_str
     for item in replace_list:
@@ -205,7 +214,6 @@ outfilename = Path(endpoint_config['mapserver']['mapfile_location'])
 header = Path(endpoint_config['mapserver']['mapfile_header'])
 redirect_endpoint = Path(strip_trailing_slash(endpoint_config['mapserver']['redirect_endpoint']))
 epsg_code = endpoint_config['epsg_code']
-default_datetime = None
 
 # Get layer configs
 layer_configs = get_layer_configs(endpoint_config)
@@ -223,6 +231,9 @@ gc_content = get_gc(gc_url)
 root = etree.fromstring(gc_content)
 layers = root.find('{*}Contents').findall('{*}Layer')
 layer_strings = []
+# Maps each WMS group layer name to the vector layers it contains, so that the WMS time service can
+# resolve shapefile paths for group requests
+layer_groups = {}
 
 tilematrixsets = root.find('{*}Contents').findall('{*}TileMatrixSet')
 tm = tilematrixsets[0].findall('{*}TileMatrix')
@@ -256,24 +267,32 @@ for layer in layers:
         template_string = template_string.replace(replace_with_local, 'http://onearth-tile-services')
 
     dimension_info = ''
-    validation_info = VALIDATION_TEMPLATE
     style_info = ''
-    
+    default_datetime = None
+
     dimension = layer.find('{*}Dimension')
     has_time = dimension is not None and dimension.findtext('{*}Identifier') == 'Time' or False
     if has_time:
         default_datetime = dimension.findtext('{*}Default')
         period_str = ','.join(elem.text for elem in dimension.findall("{*}Value"))
         dimension_info = DIMENSION_TEMPLATE.replace('{periods}', period_str).replace('{default}', default_datetime)
-        validation_info = VALIDATION_TEMPLATE.replace('{default}', default_datetime)
+    # Static layers have no date to snap to, so "default" is the only default_time they can take
+    default_time = default_datetime or 'default'
+    validation_info = VALIDATION_TEMPLATE.replace('{default}', default_time)
 
     # find the corresponding layer configuration and check the mime_type to see if it is vector data we should get from S3
     layer_config = next((lc for lc in layer_configs if layer_name + ".yaml" in lc['path']), False)
     wms_layer_group = ""
+    layer_group_path = ""
     offsite = ""
     if layer_config:
         try:
-            wms_layer_group = '"wms_layer_group"       "{0}"'.format(layer_config['config']['wms_layer_group'])
+            layer_group_path = layer_config['config']['wms_layer_group']
+            wms_layer_group = '"wms_layer_group"       "{0}"'.format(layer_group_path)
+            # Known groups with no vector members need no shapefile lookups, but must still be listed
+            # so that the WMS time service can tell them apart from individual layers
+            for group_name in get_group_names(layer_group_path):
+                layer_groups.setdefault(group_name, [])
         except KeyError:
             print("WARN: Layer config {0} has no field 'wms_layer_group'".format(layer_config['path']))
 
@@ -332,6 +351,8 @@ for layer in layers:
     # handle vector layers
     if layer_config and resource_url.get('format') == 'application/vnd.mapbox-vector-tile':
         style_info = '"wms_enable_request"    "GetLegendGraphic"'
+        for group_name in get_group_names(layer_group_path):
+            layer_groups[group_name].append(layer_name)
         with open(MAPFILE_TEMPLATE, 'r', encoding='utf-8') as f:
             template_string = f.read()
         try:
@@ -343,19 +364,23 @@ for layer in layers:
                     class_style = ''
                     print('ERROR: layer_style file not found', shp_config['layer_style'])
 
-                prefix = '/%{0}_PREFIX%'.format(shp_config['layer_id'])
-                shapefile = '%{0}_SHAPEFILE%.shp'.format(shp_config['layer_id'])
-                data_file_uri = Path(shp_config['source_shapefile']['data_file_uri'].replace('{SHAPEFILE_BUCKET}', shapefile_bucket) + prefix + shapefile)
+                source_uri = shp_config['source_shapefile']['data_file_uri'].replace('{SHAPEFILE_BUCKET}', shapefile_bucket)
+                # A source_shapefile that names a .shp outright is static -- there's no date for the
+                # WMS time service to resolve into PREFIX/SHAPEFILE, so take the path as configured
+                if source_uri.lower().endswith('.shp'):
+                    data_file_uri = Path(source_uri)
+                    shapefile_validation = ''
+                else:
+                    prefix = '/%{0}_PREFIX%'.format(shp_config['layer_id'])
+                    shapefile = '%{0}_SHAPEFILE%.shp'.format(shp_config['layer_id'])
+                    data_file_uri = Path(source_uri + prefix + shapefile)
 
-                shapefile_validation = '''"{0}_PREFIX"   "^."
+                    shapefile_validation = '''"{0}_PREFIX"   "^."
             "default_{0}_PREFIX"          ""
             "{0}_SHAPEFILE"   "^."
             "default_{0}_SHAPEFILE"          ""
             '''.format(shp_config['layer_id'])
-                validation_info = VALIDATION_TEMPLATE.replace('{shapefile_validation}', shapefile_validation)
-                
-                if default_datetime:
-                    validation_info = validation_info.replace('{default}', default_datetime)
+                validation_info = VALIDATION_TEMPLATE.replace('{shapefile_validation}', shapefile_validation).replace('{default}', default_time)
 
                 new_layer_string = bulk_replace(template_string, [('${layer_name}', shp_config['layer_id']),
                                                                   ('${layer_type}', shp_config['source_shapefile']['feature_type']),
@@ -448,6 +473,12 @@ with open(str(outfilename)+'_tmp', 'w+', encoding='utf-8') as outfile:
     outfile.write('END')
 shutil.move(str(outfilename)+'_tmp', outfilename)
 print('Generated ' + str(outfilename))
+
+group_map_filename = get_layer_group_map_path(outfilename)
+with open(str(group_map_filename)+'_tmp', 'w+', encoding='utf-8') as outfile:
+    json.dump(layer_groups, outfile, indent=2, sort_keys=True)
+shutil.move(str(group_map_filename)+'_tmp', group_map_filename)
+print('Generated ' + str(group_map_filename))
 
 with open(APACHE_CONFIG, 'r+', encoding='utf-8') as apache_config:
     config_string = apache_config.read()

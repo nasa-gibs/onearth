@@ -1,13 +1,20 @@
 name: Secrets Check - Commit
 
-on: [push]
+on: [push, pull_request]
 
 jobs:
   security-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
-      - name: Trufflehog Actions Scan
-        uses: nasa-gibs/trufflehog-actions-scan@master
+      - uses: actions/checkout@v4
         with:
-          scanArguments: "--regex --entropy=False"
+          fetch-depth: 0
+      - name: TruffleHog Scan
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          extra_args: --only-verified
+      - name: Gitleaks Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

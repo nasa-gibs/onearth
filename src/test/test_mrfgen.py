@@ -1715,7 +1715,7 @@ class TestMRFGeneration_zenjpeg(unittest.TestCase):
         self.compare_img_jpg = os.path.join(testdata_path, "test_comp12.jpg")
 
         # generate extra png input just to make sure mrfgen supports that as well (will get overwritten)
-        run_command('gdal_translate -of PNG -co WORLDFILE=YES ' + testdata_path + '/jpng/GOES-East_B13_LL_v0_NRT_2021100_00:00.tiff ' + testdata_path + '/jpng/temp.png', show_output=DEBUG)
+        run_command('gdal_translate -of PNG -co WORLDFILE=YES ' + testdata_path + '/jpng/GOES-East_B13_LL_v0_NRT_2021100_0000.tiff ' + testdata_path + '/jpng/temp.png', show_output=DEBUG)
 
         # generate MRF
         cmd = "mrfgen -c " + test_config
@@ -2402,7 +2402,7 @@ class TestMRFGeneration_zenjpeg_grayscale_alpha(unittest.TestCase):
         shutil.copytree(os.path.join(testdata_path, 'empty_tiles'), os.path.join(self.staging_area, 'empty_tiles'))
         
         # Create a grayscale+alpha TIFF from existing RGB+Alpha test file
-        source_tiff = os.path.join(testdata_path, 'jpng/GOES-East_B13_LL_v0_NRT_2021100_00:00.tiff')
+        source_tiff = os.path.join(testdata_path, 'jpng/GOES-East_B13_LL_v0_NRT_2021100_0000.tiff')
         self.input_tiff = os.path.join(self.staging_area, 'input_dir/TEST_GRAYSCALE_ALPHA_2021100_0000.tiff')
         
         # Extract red band + alpha to create grayscale+alpha TIFF

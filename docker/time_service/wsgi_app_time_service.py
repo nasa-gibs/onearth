@@ -1,13 +1,20 @@
 import sys
-import os
 import json
+import logging
 import time
-import traceback
 
 from time_service import OnearthTimeService
 
 # Redis host configuration
 REDIS_HOST = "{REDIS_HOST}"
+
+# Debug logging configuration, replaced by start_time_service.sh
+DEBUG_LOGGING = "{DEBUG_LOGGING}"
+
+# only emit warnings and errors unless debug logging is enabled
+logging.basicConfig(stream=sys.stderr, level=logging.WARNING, format="%(levelname)s: %(message)s")
+logging.getLogger("time_service").setLevel(logging.DEBUG if DEBUG_LOGGING == "true" else logging.WARNING)
+logger = logging.getLogger("time_service.wsgi")
 
 def detect_cluster_mode(host, port=6379, timeout=10):
     """
@@ -24,14 +31,14 @@ def detect_cluster_mode(host, port=6379, timeout=10):
         bool: True if cluster mode detected, False if single instance
     """
 
-    print(f"INFO: Auto-detecting Redis mode")
+    logger.info("Auto-detecting Redis mode")
 
     try:
         # Try connecting as a cluster first
-        import redis
-        from redis.cluster import RedisCluster
+        import valkey
+        from valkey.cluster import ValkeyCluster
 
-        client = RedisCluster(
+        client = ValkeyCluster(
             host=host,
             port=port,
             decode_responses=True,
@@ -50,21 +57,21 @@ def detect_cluster_mode(host, port=6379, timeout=10):
             primary_count = sum(1 for node in nodes if node.server_type == 'primary')
             replica_count = sum(1 for node in nodes if node.server_type == 'replica')
 
-            print(f"Auto-detected REDIS CLUSTER: {primary_count} primaries, {replica_count} replicas")
+            logger.info("Auto-detected REDIS CLUSTER: %d primaries, %d replicas", primary_count, replica_count)
             client.close()
             return True
         else:
-            print("INFO: Cluster connection succeeded but cluster_state not ok, trying single instance")
+            logger.info("Cluster connection succeeded but cluster_state not ok, trying single instance")
             client.close()
             raise Exception("Not a valid cluster")
 
     except Exception as cluster_error:
         # Cluster connection failed, try single instance
-        print(f"INFO: Cluster detection failed ({type(cluster_error).__name__}), trying single instance...")
+        logger.info("Cluster detection failed (%s), trying single instance...", type(cluster_error).__name__)
 
         try:
-            import redis
-            client = redis.Redis(
+            import valkey
+            client = valkey.Valkey(
                 host=host,
                 port=port,
                 decode_responses=True,
@@ -79,33 +86,32 @@ def detect_cluster_mode(host, port=6379, timeout=10):
             try:
                 info = client.info('cluster')
                 if info.get('cluster_enabled') == 1:
-                    print("WARNING: Server reports cluster_enabled=1, but cluster connection failed. Using cluster mode anyway.")
+                    logger.warning("Server reports cluster_enabled=1, but cluster connection failed. Using cluster mode anyway.")
                     client.close()
                     return True
             except:
                 # INFO CLUSTER command not available or failed - definitely single instance
                 pass
 
-            print(f"Auto-detected SINGLE INSTANCE")
+            logger.info("Auto-detected SINGLE INSTANCE")
             client.close()
             return False
 
         except Exception as single_error:
-            print(f"ERROR: Both cluster and single instance detection failed!")
-            print(f"  Cluster error: {cluster_error}")
-            print(f"  Single instance error: {single_error}")
-            print(f"  Defaulting to single instance mode (may cause connection errors)")
+            logger.error("Both cluster and single instance detection failed! Cluster error: %s; "
+                         "Single instance error: %s; Defaulting to single instance mode (may cause connection errors)",
+                         cluster_error, single_error)
             return False
 
 
 # Auto-detect cluster mode once at module import time
 # This runs ONCE when the WSGI app loads, not per-request
 REDIS_CLUSTER_MODE = detect_cluster_mode(REDIS_HOST)
-print(f"INFO: Redis connection mode set to: {'CLUSTER' if REDIS_CLUSTER_MODE else 'SINGLE INSTANCE'}")
+logger.info("Redis connection mode set to: %s", 'CLUSTER' if REDIS_CLUSTER_MODE else 'SINGLE INSTANCE')
 
 
 # Create a single Redis handler at module level (initialized once when WSGI app loads)
-# redis-py handles all connection pooling internally, so we don't need custom pooling
+# valkey-py handles all connection pooling internally, so we don't need custom pooling
 # This handler is thread-safe and can be called concurrently by multiple threads
 time_service = OnearthTimeService()
 _redis_handler = time_service.time_service(
@@ -123,7 +129,7 @@ def application(environ, start_response):
     WSGI application for OnEarth Time Service.
 
     This is the main entry point for all time service requests. The handler
-    uses redis-py's built-in connection pooling, which is thread-safe and
+    uses valkey-py's built-in connection pooling, which is thread-safe and
     handles all connection management automatically.
     """
     start_time = time.time()
@@ -143,7 +149,7 @@ def application(environ, start_response):
         if 'UUID' not in headers:
             headers['UUID'] = 'wsgi-request'
 
-        # Call the time service handler (redis-py handles connection pooling internally)
+        # Call the time service handler (valkey-py handles connection pooling internally)
         response_body, response_headers, status_code = _redis_handler(query_string, headers, {})
 
         # Convert headers to list of tuples for WSGI
@@ -157,7 +163,7 @@ def application(environ, start_response):
 
         # Log request duration
         duration_ms = (time.time() - start_time) * 1000
-        print(f"step=wsgi_request duration={duration_ms:.2f}ms status={status_code} uuid={headers['UUID']}")
+        logger.debug("step=wsgi_request duration=%.2fms status=%s uuid=%s", duration_ms, status_code, headers['UUID'])
 
         # Return response body as bytes
         return [response_body.encode('utf-8')]
@@ -165,8 +171,7 @@ def application(environ, start_response):
     except Exception as e:
         # Handle errors with detailed logging
         duration_ms = (time.time() - start_time) * 1000
-        print(f"ERROR in WSGI application after {duration_ms:.2f}ms: {e}")
-        traceback.print_exc()
+        logger.exception("Error in WSGI application after %.2fms: %s", duration_ms, e)
 
         error_response = json.dumps({
             "err_msg": f"Server error: {str(e)}",
