@@ -11,7 +11,7 @@ pypng==0.20220715.0
 python-dateutil==2.8.1
 valkey==6.1.1
 requests==2.33.0
-Rtree==1.0.1
+Rtree==1.4.1
 setuptools==84.2.1
 unittest-xml-reporting==3.2.0
 urllib3==2.8.0
