@@ -1,7 +1,7 @@
 protobuf==6.33.5
 wheel==0.46.2
 Fiona==1.10b3
-lxml==6.1.0
+lxml==6.2.1
 mapbox-vector-tile==2.2.0
 matplotlib==3.10.3
 numpy==1.26.4
