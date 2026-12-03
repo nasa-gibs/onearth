@@ -1,5 +1,5 @@
 protobuf==6.33.5
-wheel==0.46.2
+wheel==0.48.0
 Fiona==1.10b3
 lxml==6.1.0
 mapbox-vector-tile==2.2.0
