@@ -44,13 +44,13 @@ RUN echo 'will cite' | parallel --citation || true
 # Install supercronic
 WORKDIR /tmp
 RUN GOARCH=${TARGETARCH:-$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')} && \
-    wget https://go.dev/dl/go1.27.2.linux-${GOARCH}.tar.gz && \
-    tar xf go1.27.2.linux-${GOARCH}.tar.gz && \
+    wget https://go.dev/dl/go1.27.4.linux-${GOARCH}.tar.gz && \
+    tar xf go1.27.4.linux-${GOARCH}.tar.gz && \
     mv go /usr/local/ && \
     ln -s /usr/local/go/bin/go /usr/local/bin/go && \
-    wget https://github.com/aptible/supercronic/archive/refs/tags/v0.2.51.tar.gz && \
-    tar xf v0.2.51.tar.gz && \
-    cd supercronic-0.2.51 && \
+    wget https://github.com/aptible/supercronic/archive/refs/tags/v0.2.52.tar.gz && \
+    tar xf v0.2.52.tar.gz && \
+    cd supercronic-0.2.52 && \
     sed -i 's/386 arm arm64//g' build.sh && \
     go mod tidy && \
     go mod vendor && \

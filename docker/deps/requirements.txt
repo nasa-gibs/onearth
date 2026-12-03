@@ -7,4 +7,4 @@ redis==6.2.0
 urllib3==2.8.0
 setuptools==84.2.1
 filetype==1.2.0
-pip==26.2
+pip==26.3

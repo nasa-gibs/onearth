@@ -81,7 +81,7 @@ RUN dnf remove -y python3-dateutil
 COPY requirements.txt .
 
 # Install pip dependencies
-RUN pip install pip==26.2
+RUN pip install pip==26.3
 RUN pip install -r requirements.txt
 
 # libspatialindex
