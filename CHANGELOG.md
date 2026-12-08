@@ -8,9 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Release notes for versions prior to 2.10.0 are available on the
 [GitHub Releases](https://github.com/nasa-gibs/onearth/releases) page.
 
-## [Unreleased]
+## [2.11.1]
+
+### Added
+- `SLDtoColorMap.py` now parses SLD 1.0.0 documents whose elements use a
+  namespace prefix (e.g. `sld:NamedLayer`), not just the default namespace
 
 ### Changed
+- Bumped Go to 1.27.4, supercronic to 0.2.52, and pip to 26.3
+- mod_fcgid `FcgidSpawnScoreUpLimit` is raised from its default of 10 to 40 in
+  the WMS container, so more wms.cgi processes can be spawned under load
+- Upgraded `libcurl-devel` in onearth-deps to `8.12.1-9.el10_3`
+- mrfgen now calls `gdal.DontUseExceptions()` at import and checks
+  `gdal.Open()` results for `None`
 - The time service now writes its Python logs to
   `/var/log/onearth/time_service.log` (tailed to the container output and
   rotated hourly) instead of stderr, which mod_wsgi logged to the Apache error
@@ -182,7 +192,7 @@ Release notes for versions prior to 2.10.0 are available on the
 - Invalid TileMatrixSet is now reported as such even when time is omitted
   from a WMTS request
 
-[Unreleased]: https://github.com/nasa-gibs/onearth/compare/v2.11.0...HEAD
+[2.11.1]: https://github.com/nasa-gibs/onearth/compare/v2.11.0...HEAD
 [2.11.0]: https://github.com/nasa-gibs/onearth/compare/2.10.2...v2.11.0
 [2.10.2]: https://github.com/nasa-gibs/onearth/compare/v2.10.1...2.10.2
 [2.10.1]: https://github.com/nasa-gibs/onearth/compare/v2.10.0...v2.10.1
