@@ -10,7 +10,14 @@ Release notes for versions prior to 2.10.0 are available on the
 
 ## [Unreleased]
 
-## [2.11.0] - 2026-11-02
+### Changed
+- The time service now writes its Python logs to
+  `/var/log/onearth/time_service.log` (tailed to the container output and
+  rotated hourly) instead of stderr, which mod_wsgi logged to the Apache error
+  log as `[wsgi:error]` regardless of level. Log lines are now formatted as
+  `[timestamp] [logger:LEVEL] [pid:tid] message`
+
+## [2.11.0] - 2026-12-01
 
 ### Added
 - Group layer support in the WMS time service (`wms_time_service.lua`) and
@@ -53,8 +60,19 @@ Release notes for versions prior to 2.10.0 are available on the
   when `DEBUG_LOGGING=true`, so routine requests no longer fill the Apache
   error log with `[wsgi:error]` entries; warnings and errors are still logged
 - Removed unused imports from the time service
+- mod_fcgid `FcgidMaxRequestsPerProcess` is raised from 50 to 100 in the WMS
+  container, so each wms.cgi process serves twice as many requests before it
+  is recycled
+- htcacheclean in the time service and capabilities containers now runs every
+  30 minutes, removes empty cache directories, and limits the cache by inode
+  count (200000) as well as size (64M for the time service, 512M for
+  capabilities). Small cache entries each take a full disk block, so the size
+  limit alone did not bound disk usage
 
 ### Fixed
+- The time service's htcacheclean was pointed at `/tmp` instead of the cache
+  root `/tmp/apache`, and the capabilities container did not run htcacheclean
+  at all, so neither container's Apache disk cache was being cleaned
 - The onearth-deps and onearth-tools images failed to build because several
   pinned package versions had been removed from the AlmaLinux 10 repos
 - Reprojecting paletted PNGs no longer produces unexpectedly opaque tiles
