@@ -161,27 +161,28 @@ def parseSLD_v1_0_0(sourceXml, layerName, units, offset, factor, format) :
     xmldoc     = minidom.parse(sourceXml)
 
     #for childNode in xmldoc.documentElement.childNodes :
-    for nlNode in xmldoc.documentElement.getElementsByTagName("NamedLayer") :
+    # Match on local name so that both unprefixed (default namespace) and prefixed (e.g. "sld:") elements are supported
+    for nlNode in xmldoc.documentElement.getElementsByTagNameNS("*", "NamedLayer") :
     
-        nameNode = nlNode.getElementsByTagName("Name")[0]
+        nameNode = nlNode.getElementsByTagNameNS("*", "Name")[0]
         
         if nameNode.firstChild.nodeValue != layerName:
             break
         
         
-        for userStyleNode in nlNode.getElementsByTagName("UserStyle"):
+        for userStyleNode in nlNode.getElementsByTagNameNS("*", "UserStyle"):
             # <xsd:element ref="sld:Name" minOccurs="0"/>
             # <xsd:element ref="sld:Title" minOccurs="0"/>
 
 
-            for rasterSymNode in userStyleNode.getElementsByTagName("RasterSymbolizer"):
+            for rasterSymNode in userStyleNode.getElementsByTagNameNS("*", "RasterSymbolizer"):
                 # <xsd:element ref="sld:Name" minOccurs="0"/>
                 # <xsd:element ref="sld:Title" minOccurs="0"/>
                     
-                colorMapNode   = rasterSymNode.getElementsByTagName("ColorMap")[0]
+                colorMapNode   = rasterSymNode.getElementsByTagNameNS("*", "ColorMap")[0]
                 sldCMapEntries = []
                 
-                for colorMapEntryNode in colorMapNode.getElementsByTagName("ColorMapEntry"):
+                for colorMapEntryNode in colorMapNode.getElementsByTagNameNS("*", "ColorMapEntry"):
                     attrDict = dict(list(colorMapEntryNode.attributes.items()))
 
                     sldCMapEntry = SLD_v1_0_0_ColorMapEntry()
