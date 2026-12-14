@@ -15,7 +15,11 @@ Release notes for versions prior to 2.10.0 are available on the
   namespace prefix (e.g. `sld:NamedLayer`), not just the default namespace
 
 ### Changed
-- Bumped Go to 1.27.4, supercronic to 0.2.52, and pip to 26.3
+- Bumped Go to 1.27.5, supercronic to 0.2.52, and pip to 26.3
+- Upgraded `openssl-devel` to 3.5.10 and `valkey-compat-redis` to 8.1.12 in
+  onearth-deps
+- The demo image no longer installs weak dependencies of httpd, mod_ssl and
+  perl (`--setopt=install_weak_deps=False`)
 - mod_fcgid `FcgidSpawnScoreUpLimit` is raised from its default of 10 to 40 in
   the WMS container, so more wms.cgi processes can be spawned under load
 - Upgraded `libcurl-devel` in onearth-deps to `8.12.1-9.el10_3`
