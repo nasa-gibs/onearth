@@ -24,13 +24,13 @@ RUN dnf -y update && \
         pcre2-devel-10.44 \
         wget-1.24.5 \
         libyaml-devel-0.2.5 \
-        libcurl-devel-8.12.1 \
+        libcurl-devel-8.12.1-9.el10_3 \
         libjpeg-turbo-devel-3.0.2 \
         libxml2-devel-2.12.5 \
         mod_ssl-1:2.4.63-13.el10_2.8 \
-        openssl-devel-1:3.5.9 \
+        openssl-devel-1:3.5.10 \
         luarocks-3.9.2 \
-        valkey-compat-redis-8.1.10 \
+        valkey-compat-redis-8.1.12 \
         cronie-1.7.0 \
         logrotate-3.22.0 \
         python3-devel-3.12.16 \
@@ -44,13 +44,13 @@ RUN echo 'will cite' | parallel --citation || true
 # Install supercronic
 WORKDIR /tmp
 RUN GOARCH=${TARGETARCH:-$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')} && \
-    wget https://go.dev/dl/go1.27.2.linux-${GOARCH}.tar.gz && \
-    tar xf go1.27.2.linux-${GOARCH}.tar.gz && \
+    wget https://go.dev/dl/go1.27.5.linux-${GOARCH}.tar.gz && \
+    tar xf go1.27.5.linux-${GOARCH}.tar.gz && \
     mv go /usr/local/ && \
     ln -s /usr/local/go/bin/go /usr/local/bin/go && \
-    wget https://github.com/aptible/supercronic/archive/refs/tags/v0.2.51.tar.gz && \
-    tar xf v0.2.51.tar.gz && \
-    cd supercronic-0.2.51 && \
+    wget https://github.com/aptible/supercronic/archive/refs/tags/v0.2.52.tar.gz && \
+    tar xf v0.2.52.tar.gz && \
+    cd supercronic-0.2.52 && \
     sed -i 's/386 arm arm64//g' build.sh && \
     go mod tidy && \
     go mod vendor && \

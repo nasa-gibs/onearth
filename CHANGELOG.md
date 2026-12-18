@@ -8,9 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Release notes for versions prior to 2.10.0 are available on the
 [GitHub Releases](https://github.com/nasa-gibs/onearth/releases) page.
 
-## [Unreleased]
+## [2.11.1]
 
-## [2.11.0] - 2026-11-02
+### Added
+- `SLDtoColorMap.py` now parses SLD 1.0.0 documents whose elements use a
+  namespace prefix (e.g. `sld:NamedLayer`), not just the default namespace
+
+### Changed
+- Bumped Go to 1.27.5, supercronic to 0.2.52, and pip to 26.3
+- Upgraded `openssl-devel` to 3.5.10 and `valkey-compat-redis` to 8.1.12 in
+  onearth-deps
+- The demo image no longer installs weak dependencies of httpd, mod_ssl and
+  perl (`--setopt=install_weak_deps=False`)
+- mod_fcgid `FcgidSpawnScoreUpLimit` is raised from its default of 10 to 40 in
+  the WMS container, so more wms.cgi processes can be spawned under load
+- Upgraded `libcurl-devel` in onearth-deps to `8.12.1-9.el10_3`
+- mrfgen now calls `gdal.DontUseExceptions()` at import and checks
+  `gdal.Open()` results for `None`
+- The time service now writes its Python logs to
+  `/var/log/onearth/time_service.log` (tailed to the container output and
+  rotated hourly) instead of stderr, which mod_wsgi logged to the Apache error
+  log as `[wsgi:error]` regardless of level. Log lines are now formatted as
+  `[timestamp] [logger:LEVEL] [pid:tid] message`
+
+## [2.11.0] - 2026-12-01
 
 ### Added
 - Group layer support in the WMS time service (`wms_time_service.lua`) and
@@ -53,8 +74,19 @@ Release notes for versions prior to 2.10.0 are available on the
   when `DEBUG_LOGGING=true`, so routine requests no longer fill the Apache
   error log with `[wsgi:error]` entries; warnings and errors are still logged
 - Removed unused imports from the time service
+- mod_fcgid `FcgidMaxRequestsPerProcess` is raised from 50 to 100 in the WMS
+  container, so each wms.cgi process serves twice as many requests before it
+  is recycled
+- htcacheclean in the time service and capabilities containers now runs every
+  30 minutes, removes empty cache directories, and limits the cache by inode
+  count (200000) as well as size (64M for the time service, 512M for
+  capabilities). Small cache entries each take a full disk block, so the size
+  limit alone did not bound disk usage
 
 ### Fixed
+- The time service's htcacheclean was pointed at `/tmp` instead of the cache
+  root `/tmp/apache`, and the capabilities container did not run htcacheclean
+  at all, so neither container's Apache disk cache was being cleaned
 - The onearth-deps and onearth-tools images failed to build because several
   pinned package versions had been removed from the AlmaLinux 10 repos
 - Reprojecting paletted PNGs no longer produces unexpectedly opaque tiles
@@ -164,7 +196,7 @@ Release notes for versions prior to 2.10.0 are available on the
 - Invalid TileMatrixSet is now reported as such even when time is omitted
   from a WMTS request
 
-[Unreleased]: https://github.com/nasa-gibs/onearth/compare/v2.11.0...HEAD
+[2.11.1]: https://github.com/nasa-gibs/onearth/compare/v2.11.0...HEAD
 [2.11.0]: https://github.com/nasa-gibs/onearth/compare/2.10.2...v2.11.0
 [2.10.2]: https://github.com/nasa-gibs/onearth/compare/v2.10.1...2.10.2
 [2.10.1]: https://github.com/nasa-gibs/onearth/compare/v2.10.0...v2.10.1

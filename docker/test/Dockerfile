@@ -1,5 +1,5 @@
 # This Dockerfile must be run from source root
-FROM nasagibs/onearth-deps:2.11.0
+FROM nasagibs/onearth-deps:2.11.1
 
 ARG ALMALINUX_VERSION=10
 ARG GDAL_VERSION=3.13.2
@@ -81,7 +81,7 @@ RUN dnf remove -y python3-dateutil
 COPY requirements.txt .
 
 # Install pip dependencies
-RUN pip install pip==26.2
+RUN pip install pip==26.3
 RUN pip install -r requirements.txt
 
 # libspatialindex
@@ -245,7 +245,7 @@ RUN perl -pi -e "s/LogLevel warn/LogLevel debug/g" /etc/httpd/conf/httpd.conf &&
 RUN cp /home/oe2/onearth/docker/00-mpm.conf /etc/httpd/conf.modules.d/ && \
     cp /home/oe2/onearth/docker/10-worker.conf /etc/httpd/conf.modules.d/
 
-ENV ONEARTH_VERSION=2.11.0
+ENV ONEARTH_VERSION=2.11.1
 
 # Generate SSL certs
 RUN /usr/libexec/httpd-ssl-gencerts

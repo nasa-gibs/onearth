@@ -6,7 +6,7 @@ FROM almalinux:10.2
 RUN yum -y update && yum clean all
 
 # Install HTTPD and mod_ssl
-RUN yum install -y httpd mod_ssl perl && \
+RUN yum install -y --setopt=install_weak_deps=False httpd mod_ssl perl && \
 	yum clean all
 
 RUN mkdir -p /home/oe2
