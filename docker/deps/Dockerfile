@@ -3,7 +3,7 @@
 # This version of the Dockerfile packs commands together to minimize layers and
 # to minimize image size.
 
-FROM almalinux:10.2
+FROM almalinux:10.3
 
 # Set by BuildKit to the target platform's architecture (amd64, arm64)
 ARG TARGETARCH

@@ -1,5 +1,5 @@
 # This Dockerfile must be run from source root
-FROM almalinux:10.2
+FROM almalinux:10.3
 
 ARG ALMALINUX_VERSION=10
 ARG GDAL_VERSION=3.13.2
