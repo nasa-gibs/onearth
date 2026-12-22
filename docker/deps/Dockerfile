@@ -96,7 +96,7 @@ RUN dnf install -y yum-utils-4.7.0 rpm-build-4.19.1.1 && \
     # to use patched version 20.el10_3.1 instead of vulnerable 20.el10.1
     # Addresses vulnerable packages: httpd, httpd-core, httpd-devel, httpd-filesystem,
     # httpd-manual, httpd-tools, mod_lua, mod_ssl (all 20.el10.1 -> 20.el10_3.1)
-    sed -i 's/^Release:.*20\.el10\.1/Release: 20.el10_3.1/g' /tmp/rpmbuild/SPECS/httpd.spec && \
+    sed -i 's/Release: 20%{?dist}\.1/Release: 20.el10_3.1/g' /tmp/rpmbuild/SPECS/httpd.spec && \
     yum-builddep -y /tmp/rpmbuild/SPECS/httpd.spec
 
 # Copy OnEarth to home directory
