@@ -27,7 +27,7 @@ RUN dnf -y update && \
         libcurl-devel-8.12.1-9.el10_3 \
         libjpeg-turbo-devel-3.0.2 \
         libxml2-devel-2.12.5 \
-        mod_ssl-1:2.4.63-13.el10_2.8 \
+        mod_ssl-1:2.4.63-20.el10_3.1 \
         openssl-devel-1:3.5.10 \
         luarocks-3.9.2 \
         valkey-compat-redis-8.1.12 \
@@ -90,7 +90,7 @@ RUN git clone --depth=1 https://github.com/google/brunsli.git && \
 WORKDIR /tmp
 RUN dnf install -y yum-utils-4.7.0 rpm-build-4.19.1.1 && \
     dnf clean all && \
-    yumdownloader --source httpd-2.4.63-13.el10_2.8 && \
+    yumdownloader --source httpd-2.4.63-20.el10_3.1 && \
     HOME="/tmp" rpm -ivh httpd-*.src.rpm && \
     yum-builddep -y /tmp/rpmbuild/SPECS/httpd.spec
 
