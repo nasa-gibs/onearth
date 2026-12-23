@@ -49,7 +49,7 @@ Release notes for versions prior to 2.10.0 are available on the
   repeated concatenation, which took time proportional to the square of the
   output size. A 25,000-period DescribeDomains response now takes about 0.3 s
   instead of 2.3 s
-- AlmaLinux upgrade to 10.3 and httpd/ mod_ssl upgrade to 2.4.63-20.el10_3.1. Upgraded `valkey-compat-redis` to 8.1.12 in onearth-tools
+- AlmaLinux upgrade to 10.3 and httpd/ mod_ssl upgrade to 2.4.63-20.el10_3.1. Upgraded `valkey-compat-redis` to 8.1.13 in onearth-tools and deps 
 
 ### Fixed
 - Time service requests with an empty `limit=` and a `skip` no longer fail

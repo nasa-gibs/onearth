@@ -30,7 +30,7 @@ RUN dnf -y update && \
         mod_ssl-1:2.4.63-20.el10_3.1 \
         openssl-devel-1:3.5.10 \
         luarocks-3.9.2 \
-        valkey-compat-redis-8.1.12 \
+        valkey-compat-redis-8.1.13 \
         cronie-1.7.0 \
         logrotate-3.22.0 \
         python3-devel-3.12.16 \
