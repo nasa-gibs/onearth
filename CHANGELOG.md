@@ -11,7 +11,9 @@ Release notes for versions prior to 2.10.0 are available on the
 ## [2.11.2]
 
 ### Changed
-- AlmaLinux upgrade to 10.3 and httpd/ mod_ssl upgrade to 2.4.63-20.el10_3.1. Upgraded `valkey-compat-redis` to 8.1.13 in onearth-tools and deps 
+- AlmaLinux upgrade to 10.3 and httpd/ mod_ssl upgrade to 2.4.63-20.el10_3.1
+- Upgraded `valkey-compat-redis` to 8.1.13 in onearth-tools and deps 
+- Upgraded openssl-devel to 3.5.10 and go to 1.27.5
 
 ## [2.11.1]
 
