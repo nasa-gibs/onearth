@@ -8,64 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Release notes for versions prior to 2.10.0 are available on the
 [GitHub Releases](https://github.com/nasa-gibs/onearth/releases) page.
 
-<<<<<<< HEAD
-=======
-## [Unreleased]
-
-### Added
-- `collapse_gc_periods` layer config option. When `true`, the layer's WMTS
-  GetCapabilities `<Dimension>` lists a single period from the start of the
-  layer's earliest period to the end of its latest period (using the latest
-  period's interval) instead of its 100 most recent periods. The full listing
-  stays available via DescribeDomains. WMS GetCapabilities time extents, which
-  are built from the WMTS GetCapabilities, pick up the collapsed period as well
-- WMS GetCapabilities now includes a `<DataURL>` for each time-enabled layer
-  that links to the layer's WMTS DescribeDomains document listing all of its
-  periods (`.../1.0.0/{layer}/default/{TileMatrixSet}/all/all.xml`)
-- The time service now returns `first_period` for each layer, which is the
-  layer's earliest period in the requested range regardless of `limit`/`skip`
+## [2.11.2]
 
 ### Changed
-- GetCapabilities service requests for a single layer's periods (e.g.
-  DescribeDomains) now fetch up to 25,000 periods per time service request
-  instead of 100, so a 25,000-period DescribeDomains page takes 1 time service
-  request instead of 250. If a large request fails, it is retried in chunks of
-  100 periods. All-layer requests still use chunks of 100
-- When `limit` or `skip` is given without `periods_start`/`periods_end`, the
-  time service now reads only the requested periods from Valkey (plus the total
-  count and first period) instead of reading every period and trimming them
-  afterwards. Layers whose periods are stored in an unsorted set, range
-  queries, and date snapping still read all periods
-- Time service date snapping (used by every time-enabled tile request) now
-  reads only the one period that could contain the requested date, using a
-  Valkey lexicographical range lookup (`ZREVRANGEBYLEX`), instead of reading
-  all of the layer's periods. `datetime=default` requests no longer read
-  periods at all. For a layer with ~126,000 periods this cuts a lookup from
-  ~21 ms to ~0.4 ms and the data read from Valkey from ~5.8 MB to one period.
-  Layers whose periods
-  are stored in an unsorted set, and requests that include
-  `periods_start`/`periods_end`, still read all periods
-- The GetCapabilities service joins strings with `table.concat` instead of
-  repeated concatenation, which took time proportional to the square of the
-  output size. A 25,000-period DescribeDomains response now takes about 0.3 s
-  instead of 2.3 s
 - AlmaLinux upgrade to 10.3 and httpd/ mod_ssl upgrade to 2.4.63-20.el10_3.1. Upgraded `valkey-compat-redis` to 8.1.13 in onearth-tools and deps 
 
-### Fixed
-- Time service requests with an empty `limit=` and a `skip` no longer fail
-- The GetCapabilities service no longer fails when the time service returns a
-  response that isn't JSON (e.g. a proxy error page)
-- Time service date snapping no longer fails for monthly or yearly periods
-  that start on a day not present in every month (e.g. the 31st, or Feb 29).
-  The day is now clamped to the end of the month the same way periods are
-  generated, e.g. `2021-01-31/2021-12-28/P1M` steps 01-31, 02-28, 03-28
-- Time service `datetime=default` requests for a layer without a default date
-  now return a 404 error instead of failing
-- Time service tests for invalid dates, limits and `periods_start` no longer
-  leave stray keys in Valkey that broke later all-layer tests on a reused
-  Valkey instance
-
->>>>>>> b35e6d6d (reverted onearth release version & changelog updates)
 ## [2.11.1]
 
 ### Added
