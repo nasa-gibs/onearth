@@ -1,5 +1,5 @@
 # This Dockerfile must be run from source root
-FROM almalinux:10.2
+FROM almalinux:10.3
 
 ARG ALMALINUX_VERSION=10
 ARG GDAL_VERSION=3.13.2
@@ -30,7 +30,7 @@ RUN dnf -y update && \
         libjpeg-turbo-devel-3.0.2 \
         libxml2-devel-2.12.5 \
         luarocks-3.9.2 \
-        valkey-compat-redis-8.1.10 \
+        valkey-compat-redis-8.1.13 \
         cronie-1.7.0 \
         logrotate-3.22.0 \
         fribidi-devel-1.0.14 \

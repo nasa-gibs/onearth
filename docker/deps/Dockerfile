@@ -3,7 +3,7 @@
 # This version of the Dockerfile packs commands together to minimize layers and
 # to minimize image size.
 
-FROM almalinux:10.2
+FROM almalinux:10.3
 
 # Set by BuildKit to the target platform's architecture (amd64, arm64)
 ARG TARGETARCH
@@ -27,10 +27,10 @@ RUN dnf -y update && \
         libcurl-devel-8.12.1-9.el10_3 \
         libjpeg-turbo-devel-3.0.2 \
         libxml2-devel-2.12.5 \
-        mod_ssl-1:2.4.63-13.el10_2.8 \
+        mod_ssl-1:2.4.63-20.el10_3.1 \
         openssl-devel-1:3.5.10 \
         luarocks-3.9.2 \
-        valkey-compat-redis-8.1.12 \
+        valkey-compat-redis-8.1.13 \
         cronie-1.7.0 \
         logrotate-3.22.0 \
         python3-devel-3.12.16 \
@@ -90,8 +90,13 @@ RUN git clone --depth=1 https://github.com/google/brunsli.git && \
 WORKDIR /tmp
 RUN dnf install -y yum-utils-4.7.0 rpm-build-4.19.1.1 && \
     dnf clean all && \
-    yumdownloader --source httpd-2.4.63-13.el10_2.8 && \
+    yumdownloader --source httpd-2.4.63-20.el10_3.1 && \
     HOME="/tmp" rpm -ivh httpd-*.src.rpm && \
+    # SECURITY FIX (REVERT LATER): Override Release field in httpd.spec to force build dependencies
+    # to use patched version 20.el10_3.1 instead of vulnerable 20.el10.1
+    # Addresses vulnerable packages: httpd, httpd-core, httpd-devel, httpd-filesystem,
+    # httpd-manual, httpd-tools, mod_lua, mod_ssl (all 20.el10.1 -> 20.el10_3.1)
+    sed -i 's/Release: 20%{?dist}\.1/Release: 20.el10_3.1/g' /tmp/rpmbuild/SPECS/httpd.spec && \
     yum-builddep -y /tmp/rpmbuild/SPECS/httpd.spec
 
 # Copy OnEarth to home directory
